@@ -141,6 +141,11 @@
     }
 
     .toc-swatch-5 {
+      background-color: var(--gold);
+      color: #0b0d0c;
+    }
+
+    .toc-swatch-6 {
       background-color: var(--ochre);
       color: #0b0d0c;
     }
@@ -502,7 +507,31 @@
       </div>
     `;
 
-    // Secciones consolidadas (4 secciones anteriores + Sección 5 de Gramáticas Libres de Contexto + Sección 6 de Repaso)
+    // Diagrama comparativo FNC vs FNG
+    const svgFormasNormales = `
+      <div class="diagram-card">
+        <div class="diagram-caption">Diagrama 5: Comparación estructural entre FNC y FNG</div>
+        <svg class="diagram-svg" viewBox="0 0 460 135" xmlns="http://www.w3.org/2000/svg">
+          <!-- FNC Box -->
+          <rect x="15" y="15" width="205" height="105" fill="#E3DAC9" stroke="#183630" stroke-width="2.5"/>
+          <text x="117" y="37" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="13" fill="#6B132B">FNC (Chomsky)</text>
+          <line x1="25" y1="45" x2="210" y2="45" stroke="#183630" stroke-width="1.5"/>
+          <text x="117" y="70" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="15" fill="#183630">A → BC</text>
+          <text x="117" y="95" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="15" fill="#183630">A → a</text>
+          <text x="117" y="112" text-anchor="middle" font-family="Courier New, monospace" font-size="10" fill="#183630">(2 variables ó 1 terminal)</text>
+
+          <!-- FNG Box -->
+          <rect x="240" y="15" width="205" height="105" fill="#DFC28D" stroke="#183630" stroke-width="2.5"/>
+          <text x="342" y="37" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="13" fill="#6B132B">FNG (Greibach)</text>
+          <line x1="250" y1="45" x2="435" y2="45" stroke="#183630" stroke-width="1.5"/>
+          <text x="342" y="74" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="15" fill="#183630">A → aα</text>
+          <text x="342" y="95" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#183630">Ej: A → aBC | A → a</text>
+          <text x="342" y="112" text-anchor="middle" font-family="Courier New, monospace" font-size="10" fill="#183630">(1 terminal + 0 o más vars)</text>
+        </svg>
+      </div>
+    `;
+
+    // Secciones consolidadas (5 secciones de teoría + Sección 6 de Repaso)
     const topics = [
       {
         id: 1,
@@ -514,36 +543,36 @@
             type: "text",
             value: `• Autores clave de la Teoría de la Computación:
   Aho, Hopcroft, Turing, Chomsky, Thompson, Moore, Boole, Kleene.
-  - Alan Turing → padre de la Informática moderna.
-  - Noam Chomsky → Forma normal de Chomsky.
-  - Sheila Greibach → Forma normal de Greibach.
-  - Thompson → creó el primer lenguaje de programación e inventó el método Thompson.
-  - Moore → Máquinas de Moore; su equipo creó la "máquina de Turing" (descifraba mensajes en la guerra).
-  - Boole / Kleene → Álgebra booleana y Teoría de la computación.
+- Alan Turing → padre de la Informática moderna.
+- Noam Chomsky → Forma normal de Chomsky.
+- Sheila Greibach → Forma normal de Greibach.
+- Thompson → creó el primer lenguaje de programación e inventó el método Thompson.
+- Moore → Máquinas de Moore; su equipo creó la "máquina de Turing" (descifraba mensajes en la guerra).
+- Boole / Kleene → Álgebra booleana y Teoría de la computación.
 
-• Lenguaje, lengua e idioma:
+- Lenguaje, lengua e idioma:
   - Lenguaje: se transmite de generación en generación gracias a la escritura.
     Tipos: Formal (lógica), Natural (materno), Informal, Programación.
-  - Lengua: forma para comunicarse de manera oral (lenguas vivas vs. lenguas muertas).
-  - Idioma: estructura compuesta por sintaxis, léxico y semántica.
-  - Axioma: verdad absoluta que no necesita comprobación.
+- Lengua: forma para comunicarse de manera oral (lenguas vivas vs. lenguas muertas).
+- Idioma: estructura compuesta por sintaxis, léxico y semántica.
+- Axioma: verdad absoluta que no necesita comprobación.
 
-• Axiomas de Kleene y Expresiones Regulares (E.R.):
+- Axiomas de Kleene y Expresiones Regulares (E.R.):
   1. Cerradura de Kleene (*)
   2. Yuxtaposición (concatenación)
   3. Disyunción (| o aleaciones)
 
   Definición de E.R.:
-  - Conjunto de símbolos {a, b, …}
-  - Conjunto de operadores {*, |, ¬}
-  - Conjunto de reglas de operación (depende de lógica, semántica y sintaxis).
+- Conjunto de símbolos {a, b, …}
+- Conjunto de operadores {*, |, ¬}
+- Conjunto de reglas de operación (depende de lógica, semántica y sintaxis).
 
   Ejemplos de lenguajes generados:
-  - ξa* (Cerradura de Kleene): L0 = {ξ} (Cadena vacía)
-  - ab (Concatenación): L0 = {ξ}, L1 = {ξab}
-  - a|b (Disyunción): L0 = {ξ}, L1 = {ξa}, L2 = {ξb}
+- ξa* (Cerradura de Kleene): L0 = {ξ} (Cadena vacía)
+- ab (Concatenación): L0 = {ξ}, L1 = {ξab}
+- a|b (Disyunción): L0 = {ξ}, L1 = {ξa}, L2 = {ξb}
 
-• Ejercicios prácticos de Expresiones Regulares:
+- Ejercicios prácticos de Expresiones Regulares:
   1) aba*          5) ab a|b          9) a*|((ab)|ab)      13) b(a|ba*)ab
   2) a|ba*         6) (a*)aba|b      10) ab(a*ab)a|b      14) (a*b|b)*a
   3) b(a|b)        7) (a|ba*ab)      11) a*ab           15) (b*ab
@@ -562,7 +591,7 @@
             value: `• Tarea 1: Utilizar el método Thompson
   (Encontrar las cadenas formadas y no formadas; se utilizan nodos como "reglas de operación").
 
-• Ejemplo práctico — 1ero: a*
+- Ejemplo práctico — 1ero: a*
   Resultado: a* = ξ, ξaξ, ξaξaξ`
           },
           { type: "html", value: svgKleene },
@@ -579,13 +608,13 @@
           {
             type: "text",
             value: `• 1. Entender qué significa cada símbolo:
-  - Símbolo simple (a): Lee la letra a.
-  - Concatena (ab): Ocurre a y LUEGO b.
-  - Unión / Elección (a|b o a + b): Ocurre a O ocurre b.
-  - Cerradura de Kleene (a*): El elemento se repite 0 o más veces (puede no aparecer o repetirse infinitamente).
-  - Paréntesis y Corchetes ([ ], ( )): Agrupan expresiones. Por ejemplo, [a – z] o (a|b)* aplica la regla a todo el grupo.
+- Símbolo simple (a): Lee la letra a.
+- Concatena (ab): Ocurre a y LUEGO b.
+- Unión / Elección (a|b o a + b): Ocurre a O ocurre b.
+- Cerradura de Kleene (a*): El elemento se repite 0 o más veces (puede no aparecer o repetirse infinitamente).
+- Paréntesis y Corchetes ([ ], ( )): Agrupan expresiones. Por ejemplo, [a – z] o (a|b)* aplica la regla a todo el grupo.
 
-• Reglas de Clase 2:
+- Reglas de Clase 2:
   - En este curso la letra dentro del nodo irá en mayúsculas (puede ir en minúsculas o mayúsculas; no se pone C ni O para evitar confusiones).
   - * Primero se resuelve la cerradura de Kleene.
   - El Método de Thompson sirve para hacer un grafo planar → no se cruzan las transiciones.`
@@ -601,16 +630,16 @@
           {
             type: "text",
             value: `• Clase 3 — Conceptos iniciales:
-  - a** → se convierte en un bucle infinito.
-  - Definición Formal de un Autómata Finito (quíntupla en orden):
+- a** → se convierte en un bucle infinito.
+- Definición Formal de un Autómata Finito (quíntupla en orden):
     AF = (Q, Σ, δ, q0, F)
-    - Q = conjunto finito de estados
-    - Σ = conjunto finito de símbolos (alfabeto de entrada)
-    - δ = función de transición: Q × (Σ ∪ {ξ}) → P(Q)
-    - q0 = estado inicial (q0 ∈ Q)
-    - F = conjunto de estados finales o de aceptación (F ⊆ Q)
+- Q = conjunto finito de estados
+- Σ = conjunto finito de símbolos (alfabeto de entrada)
+- δ = función de transición: Q × (Σ ∪ {ξ}) → P(Q)
+- q0 = estado inicial (q0 ∈ Q)
+- F = conjunto de estados finales o de aceptación (F ⊆ Q)
 
-• Tarea 3: Hacer la "Definición Formal" de mi ejercicio
+- Tarea 3: Hacer la "Definición Formal" de mi ejercicio
   Ejemplo para E.R.: a*`
           },
           { type: "html", value: svgKleene },
@@ -619,12 +648,12 @@
             value: `  Desarrollo de la Definición Formal (deben ir en orden):
   AF = (Q, Σ, δ, q0, F)
   Donde:
-  - Q^# Cardinalidad de Q → número de elementos que contiene un conjunto
-  - Q = {A, B, D, G}
-  - Σ = {a} ∪ {ξ}
-  - q0 = A
-  - F = {G}
-  - δ = Q × Σ = Q^# · Σ^# = 4 × 2 = 8 transiciones:
+- Q^# Cardinalidad de Q → número de elementos que contiene un conjunto
+- Q = {A, B, D, G}
+- Σ = {a} ∪ {ξ}
+- q0 = A
+- F = {G}
+- δ = Q × Σ = Q^# · Σ^# = 4 × 2 = 8 transiciones:
     δ1 = (A, a) = ∅
     δ2 = (A, ξ) = {B, G}
     δ3 = (B, a) = {D}
@@ -634,7 +663,7 @@
     δ7 = (G, a) = ∅
     δ8 = (G, ξ) = ∅
 
-• Características de los AFN y uso en compiladores:
+- Características de los AFN y uso en compiladores:
   - Desde un estado, un mismo símbolo puede llevar a múltiples estados y permite transiciones vacías (ξ / ε) sin consumir entrada.
   - Se construyen mediante Thompson y se convierten a AFD por subconjuntos.
   - Uso en compiladores: Análisis léxico (Scanners).`
@@ -651,17 +680,17 @@
             type: "text",
             value: `• Definición formal de Gramática Libre de Contexto (GLC):
   Existen cuatro componentes importantes en una descripción gramatical de un lenguaje:
-  1. Un conjunto finito de símbolos que forma las cadenas del lenguaje que se está definiendo (terminales).
-  2. Un conjunto finito de variables, denominado también en ocasiones símbolos no terminales.
-  3. Una de las variables representa el lenguaje que se está definiendo; se denomina símbolo inicial.
-  4. Un conjunto finito de producciones o reglas que representan la definición recursiva de un lenguaje.
+1. Un conjunto finito de símbolos que forma las cadenas del lenguaje que se está definiendo (terminales).
+2. Un conjunto finito de variables, denominado también en ocasiones símbolos no terminales.
+3. Una de las variables representa el lenguaje que se está definiendo; se denomina símbolo inicial.
+4. Un conjunto finito de producciones o reglas que representan la definición recursiva de un lenguaje.
 
   Cada producción consta de:
   a) Una variable a la que define (parcialmente) la producción. Esta variable a menudo se denomina cabeza de la producción.
   b) El símbolo de producción →.
   c) Una cadena formada por cero o más símbolos terminales y variables. Esta cadena, denominada cuerpo de la producción, representa una manera de formar cadenas pertenecientes al lenguaje de la variable de la cabeza. De este modo, dejamos los símbolos terminales invariables y sustituimos cada una de las variables del cuerpo por una cadena que sabemos que pertenece al lenguaje de dicha variable.
 
-• Gramática Libre de Contexto — Lado derecho:
+- Gramática Libre de Contexto — Lado derecho:
   En una gramática libre de contexto (GLC), el lado derecho de cada regla de producción (A → α) es la parte donde se expande o reemplaza un símbolo no terminal (A) por una cadena de símbolos terminales, no terminales o vacía (ε).`
           },
           { type: "html", value: svgGlcProd },
@@ -669,19 +698,37 @@
             type: "text",
             value: `• Gramática propia (Positiva, Admisible y Arborescente):
   Es una gramática simplificada y libre de defectos estructurales que cumple simultáneamente con tres propiedades:
-  - Positiva: No contiene producciones vacías (reglas de la forma A → ε), salvo que el lenguaje acepte la cadena vacía desde el símbolo inicial S y este no aparezca del lado derecho de ninguna producción.
-  - Admisible: No contiene símbolos inútiles; todas las variables son alcanzables desde el símbolo inicial S y todas pueden derivar en al menos una cadena de terminales.
-  - Arborescente: No contiene producciones unitarias o de renombre (reglas donde una sola variable deriva en otra sola variable, como A -> B).
-  - No arborescente con recursividad por la derecha: Es una condición específica de una gramática que aún conserva producciones unitarias (no es arborescente) y cuyas reglas recursivas se expanden hacia el extremo derecho (de la forma A -> αA). Identificar esta estructura es necesario antes de aplicar algoritmos de limpieza y conversión hacia formas normales para evitar ciclos infinitos o derivaciones redundantes.
-`
+- Positiva: No contiene producciones vacías (reglas de la forma A → ε), salvo que el lenguaje acepte la cadena vacía desde el símbolo inicial S y este no aparezca del lado derecho de ninguna producción.
+- Admisible: No contiene símbolos inútiles; todas las variables son alcanzables desde el símbolo inicial S y todas pueden derivar en al menos una cadena de terminales.
+- Arborescente: No contiene producciones unitarias o de renombre (reglas donde una sola variable deriva en otra sola variable, como A -> B).
+- No arborescente con recursividad por la derecha: Es una condición específica de una gramática que aún conserva producciones unitarias (no es arborescente) y cuyas reglas recursivas se expanden hacia el extremo derecho (de la forma A -> αA). Identificar esta estructura es necesario antes de aplicar algoritmos de limpieza y conversión hacia formas normales para evitar ciclos infinitos o derivaciones redundantes.`
           }
         ]
       },
       {
         id: 5,
-        shortTitle: "Sección 5 · Repaso rápido",
+        shortTitle: "Sección 5 · Formas Normales",
         swatchClass: "toc-swatch-5",
-        title: "Sección 5 · Repaso rápido (test)",
+        title: "Sección 5 · Formas Normales (FNC y FNG)",
+        blocks: [
+          {
+            type: "text",
+            value: `• FNC (Forma Normal de Chomsky):
+  Es una representación estandarizada de una gramática propia donde todas sus reglas de producción tienen únicamente una de dos formas:
+  - A -> BC (una variable produce exactamente dos variables)
+  - A -> a (una variable produce exactamente un símbolo terminal)
+
+• FNG (Forma Normal de Greibach):
+  Es una representación estandarizada de una gramática propia donde todas sus reglas de producción comienzan obligatoriamente con un símbolo terminal seguido de cero o más variables (de la forma A -> aα, como A -> aBC o A -> a).`
+          },
+          { type: "html", value: svgFormasNormales }
+        ]
+      },
+      {
+        id: 6,
+        shortTitle: "Sección 6 · Repaso rápido",
+        swatchClass: "toc-swatch-6",
+        title: "Sección 6 · Repaso rápido (test)",
         isQuiz: true
       }
     ];
@@ -727,7 +774,27 @@
         explanation: "Una gramática es positiva si carece de reglas A → ε, excepto cuando el lenguaje incluye la cadena vacía desde S y S no figura en ningún lado derecho."
       },
       {
-        question: "Pregunta 5. ¿Qué permite una ξ-transición (o ε-transición) en un AFN?",
+        question: "Pregunta 5. ¿Cuáles son las únicas dos formas permitidas en la Forma Normal de Chomsky (FNC)?",
+        options: [
+          "A → BC y A → a",
+          "A → aα y A → ε",
+          "A → B y A → ab"
+        ],
+        correctIndex: 0,
+        explanation: "En la FNC de una gramática propia, toda regla debe producir exactamente dos variables (A → BC) o exactamente un símbolo terminal (A → a)."
+      },
+      {
+        question: "Pregunta 6. ¿Qué caracteriza a toda producción en la Forma Normal de Greibach (FNG)?",
+        options: [
+          "Comienza obligatoriamente con un símbolo terminal seguido de cero o más variables (A → aα)",
+          "Termina siempre con dos símbolos terminales",
+          "Contiene únicamente símbolos no terminales"
+        ],
+        correctIndex: 0,
+        explanation: "En la FNG, cada regla inicia con un símbolo terminal seguido de cero o más variables (A → aα, por ejemplo A → aBC o A → a)."
+      },
+      {
+        question: "Pregunta 7. ¿Qué permite una ξ-transición (o ε-transición) en un AFN?",
         options: [
           "Transiciones vacías sin consumir entrada",
           "Consumir dos símbolos a la vez",
@@ -737,7 +804,7 @@
         explanation: "Una transición vacía (ξ / ε) permite que el autómata cambie de estado de manera espontánea sin leer ningún símbolo de la cadena de entrada."
       },
       {
-        question: "Pregunta 6. ¿Qué representa a* en una expresión regular?",
+        question: "Pregunta 8. ¿Qué representa a* en una expresión regular?",
         options: [
           "Repetición de 0 o más veces",
           "Repetición de 1 o más veces",
@@ -747,7 +814,7 @@
         explanation: "La cerradura de Kleene (*) indica que el símbolo o subexpresión puede aparecer 0 veces (cadena vacía ξ) o repetirse cualquier número de veces."
       },
       {
-        question: "Pregunta 7. En AF = (Q, Σ, δ, q0, F), ¿qué es F?",
+        question: "Pregunta 9. En AF = (Q, Σ, δ, q0, F), ¿qué es F?",
         options: [
           "El conjunto de estados de aceptación",
           "La función de transición",
@@ -757,7 +824,7 @@
         explanation: "En la 5-tupla formal M = (Q, Σ, δ, q0, F), F representa el subconjunto de estados finales o de aceptación (F ⊆ Q)."
       },
       {
-        question: "Pregunta 8. ¿Cuántas transiciones tiene el ejemplo con Q = {A, B, D, G} y Σ = {a, ξ}?",
+        question: "Pregunta 10. ¿Cuántas transiciones tiene el ejemplo con Q = {A, B, D, G} y Σ = {a, ξ}?",
         options: [
           "8",
           "6",
@@ -767,7 +834,7 @@
         explanation: "Con |Q| = 4 estados y |Σ| = 2 símbolos, existen Q^# · Σ^# = 4 × 2 = 8 transiciones en la definición formal."
       },
       {
-        question: "Pregunta 9. ¿Para qué sirve el método de Thompson?",
+        question: "Pregunta 11. ¿Para qué sirve el método de Thompson?",
         options: [
           "Convertir una expresión regular en un autómata finito planar",
           "Optimizar bucles del compilador",
@@ -833,48 +900,45 @@
 
       const heading = document.createElement("div");
       heading.className = "topic-heading";
-      heading.textContent = "Repaso rápido";
+      heading.textContent = "Sección 6 · Repaso rápido (test)";
       wrapper.appendChild(heading);
 
-      quizQuestions.forEach((q, qIdx) => {
-        const item = document.createElement("div");
-        item.className = "quiz-item";
+      quizQuestions.forEach((item, qIdx) => {
+        const qBox = document.createElement("div");
+        qBox.className = "quiz-item";
 
         const qTitle = document.createElement("div");
         qTitle.className = "quiz-question";
-        qTitle.textContent = q.question;
-        item.appendChild(qTitle);
+        qTitle.textContent = item.question;
+        qBox.appendChild(qTitle);
 
         const optsDiv = document.createElement("div");
         optsDiv.className = "quiz-options";
 
-        q.options.forEach((optText, oIdx) => {
+        item.options.forEach((optText, oIdx) => {
           const label = document.createElement("label");
           label.className = "quiz-option";
 
-          const radio = document.createElement("input");
-          radio.type = "radio";
-          radio.name = `question_${qIdx}`;
-          radio.value = oIdx;
-          if (userAnswers[qIdx] === oIdx) {
-            radio.checked = true;
+          if (quizVerified) {
+            if (oIdx === item.correctIndex) {
+              label.classList.add("correct-choice");
+            } else if (userAnswers[qIdx] === oIdx && oIdx !== item.correctIndex) {
+              label.classList.add("wrong-choice");
+            }
           }
 
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `quiz_q_${qIdx}`;
+          radio.value = oIdx;
+          radio.checked = userAnswers[qIdx] === oIdx;
           radio.addEventListener("change", () => {
             userAnswers[qIdx] = oIdx;
             if (quizVerified) {
               quizVerified = false;
-              renderTopicContent();
+              renderCurrentTopic();
             }
           });
-
-          if (quizVerified) {
-            if (oIdx === q.correctIndex) {
-              label.classList.add("correct-choice");
-            } else if (userAnswers[qIdx] === oIdx && oIdx !== q.correctIndex) {
-              label.classList.add("wrong-choice");
-            }
-          }
 
           const span = document.createElement("span");
           span.textContent = optText;
@@ -884,20 +948,14 @@
           optsDiv.appendChild(label);
         });
 
-        item.appendChild(optsDiv);
+        qBox.appendChild(optsDiv);
 
-        const expBox = document.createElement("div");
-        expBox.className = "explanation-box" + (quizVerified ? " visible" : "");
-        const isCorrect = userAnswers[qIdx] === q.correctIndex;
-        const statusPrefix = userAnswers[qIdx] === undefined
-          ? "[Sin responder] "
-          : isCorrect
-            ? "[✓ Correcto] "
-            : "[✗ Incorrecto] ";
-        expBox.textContent = statusPrefix + q.explanation;
-        item.appendChild(expBox);
+        const exp = document.createElement("div");
+        exp.className = "explanation-box" + (quizVerified ? " visible" : "");
+        exp.textContent = item.explanation;
+        qBox.appendChild(exp);
 
-        wrapper.appendChild(item);
+        wrapper.appendChild(qBox);
       });
 
       const actions = document.createElement("div");
@@ -906,82 +964,79 @@
       const verifyBtn = document.createElement("button");
       verifyBtn.type = "button";
       verifyBtn.className = "verify-btn";
-      verifyBtn.textContent = "Verificar respuestas";
-      verifyBtn.addEventListener("click", () => {
-        quizVerified = true;
-        renderTopicContent();
-      });
+      verifyBtn.textContent = "VERIFICAR RESPUESTAS";
 
       const scoreBanner = document.createElement("div");
       scoreBanner.className = "score-banner" + (quizVerified ? " visible" : "");
+
       if (quizVerified) {
-        let score = 0;
+        let correctCount = 0;
         quizQuestions.forEach((q, idx) => {
-          if (userAnswers[idx] === q.correctIndex) score++;
+          if (userAnswers[idx] === q.correctIndex) correctCount++;
         });
-        scoreBanner.textContent = `Resultado: ${score} / ${quizQuestions.length} correctas`;
+        scoreBanner.textContent = `Resultado: ${correctCount} / ${quizQuestions.length} aciertos`;
       }
+
+      verifyBtn.addEventListener("click", () => {
+        quizVerified = true;
+        renderCurrentTopic();
+      });
 
       actions.appendChild(verifyBtn);
       actions.appendChild(scoreBanner);
       wrapper.appendChild(actions);
 
-      notebookSheetEl.innerHTML = "";
-      notebookSheetEl.appendChild(wrapper);
+      return wrapper;
     }
 
-    function renderTopicContent() {
+    function renderCurrentTopic() {
       const topic = topics.find(t => t.id === activeTopicId) || topics[0];
       panelTitleEl.textContent = topic.title;
+      notebookSheetEl.innerHTML = "";
 
       if (topic.isQuiz) {
-        renderQuiz();
-        return;
+        notebookSheetEl.appendChild(renderQuiz());
+      } else {
+        const heading = document.createElement("div");
+        heading.className = "topic-heading";
+        heading.textContent = topic.title;
+        notebookSheetEl.appendChild(heading);
+
+        topic.blocks.forEach(block => {
+          if (block.type === "text") {
+            const textDiv = document.createElement("div");
+            textDiv.className = "raw-notes";
+            textDiv.textContent = block.value;
+            notebookSheetEl.appendChild(textDiv);
+          } else if (block.type === "html") {
+            const wrapper = document.createElement("div");
+            wrapper.innerHTML = block.value;
+            notebookSheetEl.appendChild(wrapper);
+          }
+        });
       }
 
-      notebookSheetEl.innerHTML = "";
-      const heading = document.createElement("div");
-      heading.className = "topic-heading";
-      heading.textContent = topic.title;
-      notebookSheetEl.appendChild(heading);
-
-      topic.blocks.forEach(block => {
-        if (block.type === "text") {
-          const pre = document.createElement("div");
-          pre.className = "raw-notes";
-          pre.textContent = block.value;
-          notebookSheetEl.appendChild(pre);
-        } else if (block.type === "html") {
-          const container = document.createElement("div");
-          container.innerHTML = block.value;
-          notebookSheetEl.appendChild(container);
-        }
-      });
+      buildTocMenu();
     }
 
     function selectTopic(id) {
       activeTopicId = id;
-      document.querySelectorAll(".toc-section-btn").forEach(btn => {
-        const isCurrent = Number(btn.dataset.topicId) === activeTopicId;
-        btn.classList.toggle("active", isCurrent);
-        const indicator = btn.querySelector("span:last-child");
-        if (indicator) indicator.textContent = isCurrent ? "●" : "";
-      });
-      renderTopicContent();
+      renderCurrentTopic();
     }
 
     prevBtn.addEventListener("click", () => {
-      const nextId = activeTopicId > 1 ? activeTopicId - 1 : topics.length;
-      selectTopic(nextId);
+      const currentIndex = topics.findIndex(t => t.id === activeTopicId);
+      const prevIndex = (currentIndex - 1 + topics.length) % topics.length;
+      selectTopic(topics[prevIndex].id);
     });
 
     nextBtn.addEventListener("click", () => {
-      const nextId = activeTopicId < topics.length ? activeTopicId + 1 : 1;
-      selectTopic(nextId);
+      const currentIndex = topics.findIndex(t => t.id === activeTopicId);
+      const nextIndex = (currentIndex + 1) % topics.length;
+      selectTopic(topics[nextIndex].id);
     });
 
-    buildTocMenu();
-    renderTopicContent();
+    renderCurrentTopic();
   </script>
 </body>
 </html>
