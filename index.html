@@ -670,10 +670,9 @@
             value: `• Gramática propia (Positiva, Admisible y Arborescente):
   Es una gramática simplificada y libre de defectos estructurales que cumple simultáneamente con tres propiedades:
   - Positiva: No contiene producciones vacías (reglas de la forma A → ε), salvo que el lenguaje acepte la cadena vacía desde el símbolo inicial S y este no aparezca del lado derecho de ninguna producción.
-   * Admisible: No contiene símbolos inútiles; todas las variables son alcanzables desde el símbolo inicial S y todas pueden derivar en al menos una cadena de terminales.
- * Arborescente: No contiene producciones unitarias o de renombre (reglas donde una sola variable deriva en otra sola variable, como A -> B).
- * No arborescente con recursividad por la derecha
-   Es una condición específica de una gramática que aún conserva producciones unitarias (no es arborescente) y cuyas reglas recursivas se expanden hacia el extremo derecho (de la forma A -> αA). Identificar esta estructura es necesario antes de aplicar algoritmos de limpieza y conversión hacia formas normales para evitar ciclos infinitos o derivaciones redundantes.
+  - Admisible: No contiene símbolos inútiles; todas las variables son alcanzables desde el símbolo inicial S y todas pueden derivar en al menos una cadena de terminales.
+  - Arborescente: No contiene producciones unitarias o de renombre (reglas donde una sola variable deriva en otra sola variable, como A -> B).
+  - No arborescente con recursividad por la derecha: Es una condición específica de una gramática que aún conserva producciones unitarias (no es arborescente) y cuyas reglas recursivas se expanden hacia el extremo derecho (de la forma A -> αA). Identificar esta estructura es necesario antes de aplicar algoritmos de limpieza y conversión hacia formas normales para evitar ciclos infinitos o derivaciones redundantes.
 `
           }
         ]
