@@ -88,3 +88,7 @@ header nav a:nth-child(5),
     background-color:
         rgb(232, 183, 23);
 }
+
+p {
+    width: 600px;
+}
