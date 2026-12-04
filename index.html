@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de AFN-ε (Método de Thompson) · IPN - UPIICSA</title>
+  <link rel="stylesheet" href="css/estilosprincipales.css">
+</head>
+
+<body>
+
+  <!-- ========================================================================
+       ENCABEZADO INSTITUCIONAL (IPN + UPIICSA)
+       ======================================================================== -->
+  <header class="institutional-header">
+    <div class="header-inner">
+      <div class="logo-slot" title="Instituto Politécnico Nacional">
+        <img id="logoIPN" src="img/logoIPN.png" alt="">
+        <rect x="26" y="10" width="22" height="58" fill="#6b132b" />
+        <line x1="33" y1="10" x2="33" y2="68" stroke="#ffffff" stroke-width="1.5" />
+        <line x1="40" y1="10" x2="40" y2="68" stroke="#ffffff" stroke-width="1.5" />
+        <line x1="26" y1="22" x2="48" y2="22" stroke="#ffffff" stroke-width="1.3" />
+        <line x1="26" y1="34" x2="48" y2="34" stroke="#ffffff" stroke-width="1.3" />
+        <line x1="26" y1="46" x2="48" y2="46" stroke="#ffffff" stroke-width="1.3" />
+        <line x1="26" y1="58" x2="48" y2="58" stroke="#ffffff" stroke-width="1.3" />
+
+        <polygon points="48,38 98,32 98,38 48,44" fill="#6b132b" />
+        <circle cx="62" cy="78" r="32" fill="none" stroke="#6b132b" stroke-width="7" stroke-dasharray="9 5" />
+        <circle cx="62" cy="78" r="24" fill="none" stroke="#6b132b" stroke-width="3" />
+        <path d="M 28 66 Q 62 50 96 66 Z" fill="none" stroke="#6b132b" stroke-width="2.2" />
+        <line x1="28" y1="66" x2="23" y2="104" stroke="#6b132b" stroke-width="2" />
+        <line x1="28" y1="66" x2="33" y2="104" stroke="#6b132b" stroke-width="2" />
+        <ellipse cx="28" cy="106" rx="9" ry="3" fill="none" stroke="#6b132b" stroke-width="2.2" />
+        <line x1="94" y1="66" x2="89" y2="106" stroke="#6b132b" stroke-width="2" />
+        <line x1="94" y1="66" x2="99" y2="106" stroke="#6b132b" stroke-width="2" />
+        <ellipse cx="94" cy="108" rx="9" ry="3" fill="none" stroke="#6b132b" stroke-width="2.2" />
+        <circle cx="62" cy="81" r="13" fill="none" stroke="#6b132b" stroke-width="2.2" />
+        <path d="M 54 74 C 65 70, 56 88, 69 86" fill="none" stroke="#6b132b" stroke-width="3" />
+        </svg>
+      </div>
+
+      <div class="header-titles">
+        <div class="inst-name">Instituto Politécnico Nacional</div>
+        <div class="school-name">Unidad Profesional Interdisciplinaria de Ingeniería y Ciencias Sociales y
+          Administrativas (UPIICSA)</div>
+        <h1>Generador Planar de Autómata Finito No Deterministico (AFN-ε)</h1>
+      </div>
+
+      <div class="header-right">
+        <div class="logo-slot" title="UPIICSA - IPN">
+          <img id="logoUP" src="img/upiicsa.png" alt="">
+          <path d="M 85 24 A 42 42 0 1 0 54 96" fill="none" stroke="#006633" stroke-width="16"
+            stroke-dasharray="10 4" />
+          <path d="M 85 24 A 42 42 0 1 0 54 96" fill="none" stroke="#d4a017" stroke-width="8" stroke-dasharray="5 9" />
+          <polygon points="56,92 84,84 84,100" fill="#d4a017" stroke="#006633" stroke-width="2.5" />
+          <rect x="86" y="84" width="12" height="16" fill="none" stroke="#006633" stroke-width="2.8" />
+          <polygon points="50,86 55,80 57,88" fill="#006633" />
+          <polygon points="62,80 68,75 70,83" fill="#006633" />
+          <polygon points="62,102 68,108 70,100" fill="#006633" />
+
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Fila única horizontal de 4 botones a la misma altura:
+       1. Inicio | 2. 1. Tabla de símbolos | 3. 2. Definición formal | 4. 3. Generador de AFN-ε -->
+  <nav class="top-action-bar" aria-label="Navegación de inicio y temas">
+    <button type="button" class="topic-nav-btn is-active" id="btn-home" data-target="seccion-simbolos">
+      1.Tabla de simbolos
+    </button>
+
+    <button type="button" class="topic-nav-btn" data-target="seccion-definicion">
+      2. Definición formal
+    </button>
+    <button type="button" class="topic-nav-btn" data-target="seccion-generador">
+      3. Generador de AFN-ε
+    </button>
+  </nav>
+
+  <!-- ========================================================================
+       CONTENIDO PRINCIPAL (ÚNICAMENTE 3 SECCIONES; UNA ACTIVA A LA VEZ)
+       ======================================================================== -->
+  <main class="main-container">
+
+    <!-- ======================================================================
+         SECCIÓN 1: TABLA DE SÍMBOLOS
+         ====================================================================== -->
+    <section class="section-card is-visible" id="seccion-simbolos">
+      <h2 class="section-title">1. Tabla de símbolos</h2>
+
+      <p class="concept-note">
+        <strong>Nota conceptual:</strong> Un grafo de transición representa visualmente un Autómata Finito No
+        Deterministica con transiciones vacías (AFN-ε). Cada elemento gráfico dentro del diagrama posee un significado
+        formal único que permite leer cómo se procesan las cadenas de entrada sin ambigüedad.
+      </p>
+
+      <div class="table-wrapper">
+        <table class="symbols-table">
+          <thead>
+            <tr>
+              <th>Símbolo gráfico</th>
+              <th>Nombre del elemento</th>
+              <th>Significado formal en el grafo del AFN-ε</th>
+            </tr>
+          </thead>
+          <tbody id="symbols-tbody">
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECCIÓN 2: DEFINICIÓN FORMAL
+         ====================================================================== -->
+    <section class="section-card" id="seccion-definicion">
+      <h2 class="section-title">2. Definición formal</h2>
+
+      <p class="concept-note">
+        <strong>Nota conceptual:</strong> El Método de Thompson construye de manera inductiva un AFN-ε planar a partir
+        de los tres operadores fundamentales de las expresiones regulares (concatenación, unión y cerradura de Kleene),
+        preservando un único estado inicial y un único estado de aceptación por subautómata.
+      </p>
+
+      <div class="formal-two-col">
+        <div class="formal-left-diagrams">
+          <div class="diagram-box">
+            <div class="diagram-box-label">Base 1 · Símbolo simple (a) y Cadena vacía (ε)</div>
+            <svg viewBox="0 0 360 72" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="m-def-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                  orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#183630" />
+                </marker>
+              </defs>
+              <line x1="25" y1="42" x2="78" y2="42" stroke="#183630" stroke-width="2.5" marker-end="url(#m-def-1)" />
+              <circle cx="102" cy="42" r="18" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <text x="102" y="47" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="13" fill="#183630">A</text>
+              <line x1="120" y1="42" x2="232" y2="42" stroke="#183630" stroke-width="2.5" marker-end="url(#m-def-1)" />
+              <text x="176" y="22" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="14" fill="#006633">a / ε</text>
+              <circle cx="258" cy="42" r="20" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <circle cx="258" cy="42" r="15" fill="none" stroke="#183630" stroke-width="2" />
+              <text x="258" y="47" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="13" fill="#183630">B</text>
+            </svg>
+          </div>
+
+          <div class="diagram-box">
+            <div class="diagram-box-label">Regla 2 · Concatenación (a · b)</div>
+            <svg viewBox="0 0 380 72" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="m-def-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                  orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#183630" />
+                </marker>
+              </defs>
+              <line x1="18" y1="42" x2="62" y2="42" stroke="#183630" stroke-width="2.5" marker-end="url(#m-def-2)" />
+              <circle cx="84" cy="42" r="17" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <text x="84" y="47" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="13" fill="#183630">A</text>
+              <line x1="101" y1="42" x2="165" y2="42" stroke="#183630" stroke-width="2.5" marker-end="url(#m-def-2)" />
+              <text x="133" y="22" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="14" fill="#006633">a</text>
+              <circle cx="186" cy="42" r="17" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <text x="186" y="47" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="13" fill="#183630">B</text>
+              <line x1="203" y1="42" x2="267" y2="42" stroke="#183630" stroke-width="2.5" marker-end="url(#m-def-2)" />
+              <text x="235" y="22" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="14" fill="#006633">b</text>
+              <circle cx="290" cy="42" r="19" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <circle cx="290" cy="42" r="14" fill="none" stroke="#183630" stroke-width="2" />
+              <text x="290" y="47" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="13" fill="#183630">C</text>
+            </svg>
+          </div>
+
+          <div class="diagram-box">
+            <div class="diagram-box-label">Regla 3 · Unión / Disyunción (a | b)</div>
+            <svg viewBox="0 0 380 126" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="m-def-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                  orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#183630" />
+                </marker>
+              </defs>
+              <line x1="12" y1="64" x2="46" y2="64" stroke="#183630" stroke-width="2.5" marker-end="url(#m-def-3)" />
+              <circle cx="66" cy="64" r="16" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <text x="66" y="69" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="12" fill="#183630">A</text>
+              <line x1="80" y1="54" x2="122" y2="28" stroke="#6b132b" stroke-width="2" marker-end="url(#m-def-3)" />
+              <text x="92" y="28" font-family="Consolas, monospace" font-weight="bold" font-size="12"
+                fill="#6b132b">ε</text>
+              <circle cx="140" cy="24" r="15" fill="#ffffff" stroke="#183630" stroke-width="2" />
+              <text x="140" y="28" text-anchor="middle" font-family="Consolas, monospace" font-size="11"
+                fill="#183630">B</text>
+              <line x1="155" y1="24" x2="215" y2="24" stroke="#183630" stroke-width="2.2" marker-end="url(#m-def-3)" />
+              <text x="185" y="13" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="13" fill="#006633">a</text>
+              <circle cx="234" cy="24" r="15" fill="#ffffff" stroke="#183630" stroke-width="2" />
+              <text x="234" y="28" text-anchor="middle" font-family="Consolas, monospace" font-size="11"
+                fill="#183630">C</text>
+              <line x1="248" y1="30" x2="292" y2="54" stroke="#6b132b" stroke-width="2" marker-end="url(#m-def-3)" />
+              <text x="278" y="30" font-family="Consolas, monospace" font-weight="bold" font-size="12"
+                fill="#6b132b">ε</text>
+              <line x1="80" y1="74" x2="122" y2="100" stroke="#6b132b" stroke-width="2" marker-end="url(#m-def-3)" />
+              <text x="92" y="108" font-family="Consolas, monospace" font-weight="bold" font-size="12"
+                fill="#6b132b">ε</text>
+              <circle cx="140" cy="104" r="15" fill="#ffffff" stroke="#183630" stroke-width="2" />
+              <text x="140" y="108" text-anchor="middle" font-family="Consolas, monospace" font-size="11"
+                fill="#183630">D</text>
+              <line x1="155" y1="104" x2="215" y2="104" stroke="#183630" stroke-width="2.2"
+                marker-end="url(#m-def-3)" />
+              <text x="185" y="93" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="13" fill="#006633">b</text>
+              <circle cx="234" cy="104" r="15" fill="#ffffff" stroke="#183630" stroke-width="2" />
+              <text x="234" y="108" text-anchor="middle" font-family="Consolas, monospace" font-size="11"
+                fill="#183630">E</text>
+              <line x1="248" y1="98" x2="292" y2="74" stroke="#6b132b" stroke-width="2" marker-end="url(#m-def-3)" />
+              <text x="278" y="108" font-family="Consolas, monospace" font-weight="bold" font-size="12"
+                fill="#6b132b">ε</text>
+              <circle cx="312" cy="64" r="18" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <circle cx="312" cy="64" r="13" fill="none" stroke="#183630" stroke-width="2" />
+              <text x="312" y="68" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="12" fill="#183630">G</text>
+            </svg>
+          </div>
+
+          <div class="diagram-box">
+            <div class="diagram-box-label">Regla 4 · Cerradura de Kleene (a*)</div>
+            <svg viewBox="0 0 380 122" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="m-def-4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                  orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#183630" />
+                </marker>
+              </defs>
+              <line x1="12" y1="60" x2="46" y2="60" stroke="#183630" stroke-width="2.5" marker-end="url(#m-def-4)" />
+              <circle cx="66" cy="60" r="16" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <text x="66" y="64" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="12" fill="#183630">A</text>
+              <line x1="82" y1="60" x2="128" y2="60" stroke="#6b132b" stroke-width="2" marker-end="url(#m-def-4)" />
+              <text x="105" y="45" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="12" fill="#6b132b">ε</text>
+              <circle cx="148" cy="60" r="16" fill="#ffffff" stroke="#183630" stroke-width="2" />
+              <text x="148" y="64" text-anchor="middle" font-family="Consolas, monospace" font-size="12"
+                fill="#183630">B</text>
+              <line x1="164" y1="60" x2="216" y2="60" stroke="#183630" stroke-width="2.4" marker-end="url(#m-def-4)" />
+              <text x="190" y="45" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="13" fill="#006633">a</text>
+              <circle cx="236" cy="60" r="16" fill="#ffffff" stroke="#183630" stroke-width="2" />
+              <text x="236" y="64" text-anchor="middle" font-family="Consolas, monospace" font-size="12"
+                fill="#183630">C</text>
+              <line x1="252" y1="60" x2="294" y2="60" stroke="#6b132b" stroke-width="2" marker-end="url(#m-def-4)" />
+              <text x="273" y="45" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="12" fill="#6b132b">ε</text>
+              <circle cx="316" cy="60" r="18" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <circle cx="316" cy="60" r="13" fill="none" stroke="#183630" stroke-width="2" />
+              <text x="316" y="64" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="12" fill="#183630">D</text>
+              <path d="M 228 44 Q 192 14 156 44" fill="none" stroke="#6b132b" stroke-width="2"
+                marker-end="url(#m-def-4)" />
+              <text x="192" y="14" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="12" fill="#6b132b">ε</text>
+              <path d="M 74 76 Q 191 118 306 78" fill="none" stroke="#6b132b" stroke-width="2"
+                marker-end="url(#m-def-4)" />
+              <text x="191" y="117" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold"
+                font-size="12" fill="#6b132b">ε</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="formal-right-text">
+          <div class="tuple-card">
+            <div class="tuple-formula">M = (Q, Σ, δ, q₀, F)</div>
+            <p style="margin-bottom: 5px; font-size: 0.78rem;">
+              Formalmente, un <strong>Autómata Finito No Deterministica con transiciones épsilon (AFN-ε)</strong> se
+              define mediante una quíntupla ordenada cuyos cinco componentes determinan su comportamiento:
+            </p>
+            <ul class="tuple-list">
+              <li>
+                <strong>Q</strong> — Conjunto finito y no vacío de estados internos del autómata.
+              </li>
+              <li>
+                <strong>Σ</strong> — Alfabeto finito de símbolos de entrada permitidos (donde <strong>ε ∉ Σ</strong>).
+              </li>
+              <li>
+                <strong>δ : Q × (Σ ∪ {ε}) → P(Q)</strong> — Función de transición que asigna a cada par (estado, símbolo
+                o ε) un subconjunto de estados siguientes.
+              </li>
+              <li>
+                <strong>q₀ ∈ Q</strong> — Estado inicial único desde donde comienza el reconocimiento de toda cadena.
+              </li>
+              <li>
+                <strong>F ⊆ Q</strong> — Conjunto de estados finales o de aceptación (en Thompson, un único estado
+                final).
+              </li>
+            </ul>
+          </div>
+
+          <div class="tuple-card">
+            <p style="font-size: 0.76rem;">
+              <strong>Propiedad de planaridad:</strong> Cada subconstrucción de Thompson se encierra en una caja con una
+              sola entrada y una sola salida, y sus aristas se trazan mediante corredores horizontales y arcos
+              envolventes sin intersecciones, garantizando un <strong>grafo planar</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECCIÓN 3: GENERADOR DE AFN-ε
+         ====================================================================== -->
+    <section class="section-card" id="seccion-generador">
+      <h2 class="section-title">3. Generador de AFN-ε</h2>
+
+      <p class="concept-note">
+        <strong>Nota conceptual:</strong> Escribe una expresión regular utilizando letras minúsculas o dígitos
+        (<code>a-z</code>, <code>0-9</code>), cadena vacía (<code>ε</code> o <code>ξ</code>), unión (<code>|</code> o
+        <code>+</code>), cerradura de Kleene (<code>*</code>) y paréntesis <code>( )</code>. La concatenación puede
+        escribirse explícita (<code>a.b</code>) o implícita (<code>ab</code>).
+      </p>
+
+      <div class="generator-controls">
+        <div class="input-row">
+          <input type="text" id="regex-input" class="regex-input" placeholder="Ejemplo: (a|b)*abb"
+            aria-label="Expresión regular de entrada" autocomplete="off" spellcheck="false" />
+          <button type="button" class="btn-primary" id="btn-generate-step">
+            Construir paso a paso
+          </button>
+          <button type="button" class="btn-secondary" id="btn-generate-all">
+            Generar AFN completo
+          </button>
+        </div>
+
+        <div class="presets-bar">
+          <span>Ejemplos rápidos:</span>
+          <button type="button" class="preset-chip" data-er="a*">a*</button>
+          <button type="button" class="preset-chip" data-er="ab">ab</button>
+          <button type="button" class="preset-chip" data-er="a|b">a|b</button>
+          <button type="button" class="preset-chip" data-er="(a|b)*abb">(a|b)*abb</button>
+          <button type="button" class="preset-chip" data-er="a(b|c)*">a(b|c)*</button>
+        </div>
+      </div>
+
+      <div id="validation-feedback" class="feedback-box" role="alert"></div>
+
+      <div id="construction-stepper" class="stepper-panel">
+        <div class="stepper-status" id="stepper-status">Paso 1 de 1</div>
+        <div class="stepper-desc" id="stepper-desc">Descripción del paso actual.</div>
+        <div class="input-row">
+          <button type="button" class="btn-primary" id="btn-next-construction-step">
+            Siguiente paso ▶
+          </button>
+          <button type="button" class="btn-accent" id="btn-finish-construction">
+            Completar grafo
+          </button>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="graph-stage">
+        <div class="placeholder-msg">
+          Ingresa una expresión regular arriba y presiona <strong>"Construir paso a paso"</strong> o <strong>"Generar
+            AFN completo"</strong> para dibujar el grafo planar del AFN-ε.
+        </div>
+      </div>
+
+      <div id="generated-formal-summary" class="generated-formal-box">
+        <div style="font-weight: 700; color: var(--border-strong); margin-bottom: 2px;">
+          Definición formal M = (Q, Σ, δ, q₀, F) del AFN-ε generado:
+        </div>
+        <div class="formal-grid-summary" id="formal-pills-container"></div>
+      </div>
+
+      <div id="simulator-panel" class="simulator-panel">
+        <h3 class="subsection-title">Simulador de ejecución del AFN-ε generado</h3>
+        <p class="concept-note" style="margin-bottom: 5px;">
+          <strong>Nota conceptual:</strong> Un AFN-ε acepta una cadena si, tras consumir todos sus símbolos y aplicar
+          las cerraduras-ε (<code>ε-closure</code>) en cada paso, al menos uno de los estados activos pertenece al
+          conjunto de estados finales <strong>F</strong>. Deja el campo vacío para probar la cadena vacía
+          (<strong>ε</strong>).
+        </p>
+
+        <div class="input-row">
+          <input type="text" id="test-string-input" class="regex-input" style="max-width: 190px;"
+            placeholder="Cadena (ej. aabb)" aria-label="Cadena de prueba para el autómata" autocomplete="off"
+            spellcheck="false" />
+          <button type="button" class="btn-primary" id="btn-sim-start">
+            Iniciar simulación paso a paso
+          </button>
+          <button type="button" class="btn-secondary" id="btn-sim-next" disabled>
+            Siguiente paso de ejecución ▶
+          </button>
+        </div>
+
+        <div id="sim-feedback" class="feedback-box" style="margin-top: 4px;"></div>
+        <div id="sim-trace-box" class="sim-trace-box" style="display: none;"></div>
+      </div>
+
+    </section>
+  </main>
+  <!-- ========================================================================
+       LÓGICA DE LA APLICACIÓN (JAVASCRIPT MODULAR Y COMENTADO)
+       ======================================================================== -->
+  <script src="js/main.js"></script>
+</body>
+
+</html>
