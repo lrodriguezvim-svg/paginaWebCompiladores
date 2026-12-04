@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de AFN-ε (Método de Thompson) · IPN - UPIICSA</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES DE DISEÑO Y PALETA INSTITUCIONAL / EDITORIAL
+       ========================================================================== */
+    :root {
+      --bg-page: #f5f3ee;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ebe6dc;
+      --ipn-guinda: #6b132b;
+      --upiicsa-verde: #006633;
+      --upiicsa-oro: #d4a017;
+      --ink-primary: #142420;
+      --ink-secondary: #3d4f4a;
+      --border-strong: #183630;
+      --border-light: #c8c1b4;
+      --error-bg: #fdecea;
+      --error-border: #8a1c1c;
+      --ok-bg: #e8f5ee;
+      --ok-border: #006633;
+      --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "Consolas", "Courier New", Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.25;
+      font-size: 12px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       2. ENCABEZADO INSTITUCIONAL (IPN + UPIICSA)
+       ========================================================================== */
+    .institutional-header {
+      background-color: var(--bg-surface);
+      border-bottom: 3px solid var(--ipn-guinda);
+      padding: 6px 14px;
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logo-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-slot svg {
+      height: 40px;
+      width: auto;
+      display: block;
+    }
+
+    .header-titles {
+      text-align: center;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .header-titles .inst-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ipn-guinda);
+    }
+
+    .header-titles .school-name {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--upiicsa-verde);
+      margin-bottom: 1px;
+    }
+
+    .header-titles h1 {
+      font-size: 1rem;
+      color: var(--ink-primary);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       3. BARRA HORIZONTAL DE 4 BOTONES A LA MISMA ALTURA
+          Orden: 1. Inicio | 2. 1. Tabla de símbolos | 3. 2. Definición formal | 4. 3. Generador de AFN-ε
+       ========================================================================== */
+    .top-action-bar {
+      max-width: 1180px;
+      width: 100%;
+      margin: 8px auto 0 auto;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-action-bar .btn-home-ref,
+    .top-action-bar .topic-nav-btn {
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      border-radius: 0;
+      font-family: "Courier New", Courier, "Lucida Console", Monaco, monospace;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-home-ref {
+      flex: 0 0 auto;
+      background-color: #E3DAC9;
+      color: #0b0d0c;
+      border: 2px solid #0b0d0c;
+      box-shadow: 3px 3px 0 #0b0d0c;
+      padding: 0 14px;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
+    .btn-home-ref:hover {
+      background-color: #E5C690;
+    }
+
+    .topic-nav-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0 8px;
+      font-size: 0.78rem;
+      line-height: 1;
+      border: 2px solid #0b0d0c;
+      box-shadow: 3px 3px 0 #0b0d0c;
+      background-color: #E3DAC9;
+      color: #0b0d0c;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .topic-nav-btn:hover {
+      background-color: #E5C690;
+    }
+
+    .topic-nav-btn.is-active {
+      background-color: var(--border-strong);
+      color: #ffffff;
+      outline: 2px solid var(--upiicsa-oro);
+    }
+
+    /* ==========================================================================
+       4. CONTENEDOR PRINCIPAL Y REGLAS DE ALINEACIÓN
+       ========================================================================== */
+    .main-container {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 10px 14px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .section-card {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      border-top: 4px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 12px 16px;
+      box-shadow: 0 2px 6px rgba(24, 54, 48, 0.05);
+      text-align: center;
+      display: none;
+    }
+
+    .section-card.is-visible {
+      display: block;
+    }
+
+    .section-title,
+    .subsection-title {
+      text-align: left;
+      color: var(--border-strong);
+      border-bottom: 1.5px solid var(--bg-subtle);
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+    }
+
+    .subsection-title {
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+
+    .concept-note {
+      background-color: var(--bg-subtle);
+      border-left: 4px solid var(--upiicsa-verde);
+      padding: 6px 10px;
+      margin: 0 auto 8px auto;
+      max-width: 960px;
+      font-size: 0.78rem;
+      line-height: 1.25;
+      color: var(--ink-primary);
+      text-align: center;
+      border-radius: 0 4px 4px 0;
+    }
+
+    /* ==========================================================================
+       5. SECCIÓN 1: TABLA DE SÍMBOLOS (SÍMBOLOS COMO <IMG>, NO TEXTO)
+       ========================================================================== */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+
+    .symbols-table {
+      width: 100%;
+      max-width: 1020px;
+      border-collapse: collapse;
+      margin: 0 auto;
+      font-size: 0.78rem;
+      line-height: 1.2;
+    }
+
+    .symbols-table th {
+      background-color: var(--border-strong);
+      color: #ffffff;
+      padding: 5px 8px;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid var(--border-strong);
+    }
+
+    .symbols-table td {
+      padding: 4px 8px;
+      border: 1px solid var(--border-light);
+      vertical-align: middle;
+      text-align: center;
+    }
+
+    .symbols-table tr:nth-child(even) td {
+      background-color: #faf9f6;
+    }
+
+    .symbol-img {
+      height: 26px;
+      width: auto;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* ==========================================================================
+       6. SECCIÓN 2: DEFINICIÓN FORMAL (DISTRIBUCIÓN EN DOS COLUMNAS)
+       ========================================================================== */
+    .formal-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-top: 6px;
+    }
+
+    .formal-left-diagrams {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .diagram-box {
+      width: 100%;
+      background-color: #fcfbf9;
+      border: 1px solid var(--border-light);
+      border-radius: 4px;
+      padding: 4px 8px;
+      text-align: center;
+    }
+
+    .diagram-box-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--border-strong);
+      margin-bottom: 2px;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      max-width: 280px;
+      max-height: 52px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .formal-right-text {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      text-align: center;
+    }
+
+    .tuple-card {
+      width: 100%;
+      background-color: #fcfbf9;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .tuple-formula {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ipn-guinda);
+      background-color: var(--bg-subtle);
+      padding: 3px 10px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .tuple-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.76rem;
+      line-height: 1.2;
+    }
+
+    .tuple-list li {
+      padding: 4px 8px;
+      background-color: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 3px;
+    }
+
+    .tuple-list strong {
+      font-family: var(--font-mono);
+      color: var(--border-strong);
+    }
+
+    /* ==========================================================================
+       7. SECCIÓN 3: GENERADOR DE AFN-ε, PASO A PASO Y SIMULADOR
+       ========================================================================== */
+    .generator-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .regex-input {
+      width: 100%;
+      max-width: 260px;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 4px;
+      text-align: center;
+      background-color: #ffffff;
+      color: var(--ink-primary);
+    }
+
+    .regex-input:focus {
+      outline: none;
+      border-color: var(--upiicsa-verde);
+      box-shadow: 0 0 0 2px rgba(0, 102, 51, 0.16);
+    }
+
+    .btn-primary,
+    .btn-secondary,
+    .btn-accent {
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--upiicsa-verde);
+      color: #ffffff;
+      border-color: var(--upiicsa-verde);
+    }
+
+    .btn-primary:hover {
+      background-color: #004d26;
+    }
+
+    .btn-secondary {
+      background-color: var(--border-strong);
+      color: #ffffff;
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: #0f2420;
+    }
+
+    .btn-accent {
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-accent:hover {
+      background-color: #dfd8ca;
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled,
+    .btn-accent:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+    }
+
+    .preset-chip {
+      font-family: var(--font-mono);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+      padding: 2px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 0.74rem;
+    }
+
+    .preset-chip:hover {
+      background-color: var(--border-strong);
+      color: #ffffff;
+    }
+
+    .feedback-box {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto 6px auto;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      line-height: 1.2;
+      display: none;
+      text-align: center;
+    }
+
+    .feedback-box.error {
+      display: block;
+      background-color: var(--error-bg);
+      border: 1.5px solid var(--error-border);
+      color: #5e1111;
+    }
+
+    .feedback-box.success {
+      display: block;
+      background-color: var(--ok-bg);
+      border: 1.5px solid var(--ok-border);
+      color: #093b21;
+    }
+
+    .error-pointer {
+      font-family: var(--font-mono);
+      background-color: #ffffff;
+      border: 1px solid #d19999;
+      padding: 3px 8px;
+      margin-top: 4px;
+      display: inline-block;
+      white-space: pre;
+      font-size: 0.74rem;
+      color: #8a1c1c;
+    }
+
+    .stepper-panel {
+      background-color: #faf8f4;
+      border: 1px solid var(--border-light);
+      border-radius: 4px;
+      padding: 6px 10px;
+      margin: 0 auto 6px auto;
+      max-width: 960px;
+      display: none;
+      font-size: 0.76rem;
+    }
+
+    .stepper-panel.visible {
+      display: block;
+    }
+
+    .stepper-status {
+      font-weight: 700;
+      color: var(--ipn-guinda);
+      margin-bottom: 2px;
+      font-size: 0.78rem;
+    }
+
+    .stepper-desc {
+      font-size: 0.74rem;
+      color: var(--ink-primary);
+      margin-bottom: 5px;
+    }
+
+    .canvas-stage {
+      width: 100%;
+      background-color: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 8px;
+      overflow: hidden;
+      margin-bottom: 8px;
+      min-height: 120px;
+      max-height: 190px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .canvas-stage svg {
+      max-width: 100%;
+      max-height: 170px;
+      width: auto;
+      height: auto;
+    }
+
+    .placeholder-msg {
+      color: var(--ink-secondary);
+      font-size: 0.78rem;
+      padding: 8px;
+      line-height: 1.25;
+    }
+
+    .generated-formal-box {
+      background-color: #fcfbf9;
+      border: 1px solid var(--border-light);
+      border-radius: 4px;
+      padding: 6px 10px;
+      margin: 0 auto 8px auto;
+      max-width: 960px;
+      display: none;
+      font-size: 0.74rem;
+    }
+
+    .generated-formal-box.visible {
+      display: block;
+    }
+
+    .formal-grid-summary {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .formal-pill {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .simulator-panel {
+      background-color: #f9f7f2;
+      border: 1px solid var(--upiicsa-verde);
+      border-radius: 4px;
+      padding: 8px 10px;
+      margin: 0 auto;
+      max-width: 960px;
+      display: none;
+      font-size: 0.76rem;
+    }
+
+    .simulator-panel.visible {
+      display: block;
+    }
+
+    .sim-trace-box {
+      margin-top: 6px;
+      padding: 5px 8px;
+      background-color: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 3px;
+      font-size: 0.74rem;
+    }
+
+    .sim-verdict {
+      margin-top: 4px;
+      padding: 3px 8px;
+      border-radius: 3px;
+      font-weight: 700;
+      display: inline-block;
+      font-size: 0.74rem;
+    }
+
+    .sim-verdict.accepted {
+      background-color: var(--ok-bg);
+      color: var(--upiicsa-verde);
+      border: 1px solid var(--upiicsa-verde);
+    }
+
+    .sim-verdict.rejected {
+      background-color: var(--error-bg);
+      color: var(--error-border);
+      border: 1px solid var(--error-border);
+    }
+
+    /* ==========================================================================
+       8. PIE DE PÁGINA Y REFERENCIAS BIBLIOGRÁFICAS
+       ========================================================================== */
+    .biblio-footer {
+      background-color: var(--bg-surface);
+      border-top: 2px solid var(--border-strong);
+      padding: 6px 14px 8px 14px;
+      margin-top: auto;
+    }
+
+    .biblio-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .biblio-footer .section-title {
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+      padding-bottom: 2px;
+    }
+
+    .biblio-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 8px;
+      margin: 0 auto;
+      font-size: 0.7rem;
+      line-height: 1.15;
+      color: var(--ink-secondary);
+    }
+
+    .biblio-list li {
+      padding: 3px 6px;
+      background-color: #faf9f6;
+      border: 1px solid var(--border-light);
+      border-radius: 3px;
+    }
+
+    /* ==========================================================================
+       9. RESPONSIVIDAD PARA PANTALLA DE LAPTOP Y TABLET
+       ========================================================================== */
+    @media (max-width: 920px) {
+      .formal-two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .header-inner {
+        justify-content: center;
+      }
+
+      .biblio-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       ENCABEZADO INSTITUCIONAL (IPN + UPIICSA)
+       ======================================================================== -->
+  <header class="institutional-header">
+    <div class="header-inner">
+      <div class="logo-slot" title="Instituto Politécnico Nacional">
+        <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logotipo del IPN">
+          <rect x="26" y="10" width="22" height="58" fill="#6b132b" />
+          <line x1="33" y1="10" x2="33" y2="68" stroke="#ffffff" stroke-width="1.5" />
+          <line x1="40" y1="10" x2="40" y2="68" stroke="#ffffff" stroke-width="1.5" />
+          <line x1="26" y1="22" x2="48" y2="22" stroke="#ffffff" stroke-width="1.3" />
+          <line x1="26" y1="34" x2="48" y2="34" stroke="#ffffff" stroke-width="1.3" />
+          <line x1="26" y1="46" x2="48" y2="46" stroke="#ffffff" stroke-width="1.3" />
+          <line x1="26" y1="58" x2="48" y2="58" stroke="#ffffff" stroke-width="1.3" />
+          <text x="52" y="34" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="25" fill="#6b132b">IPN</text>
+          <polygon points="48,38 98,32 98,38 48,44" fill="#6b132b" />
+          <circle cx="62" cy="78" r="32" fill="none" stroke="#6b132b" stroke-width="7" stroke-dasharray="9 5" />
+          <circle cx="62" cy="78" r="24" fill="none" stroke="#6b132b" stroke-width="3" />
+          <path d="M 28 66 Q 62 50 96 66 Z" fill="none" stroke="#6b132b" stroke-width="2.2" />
+          <line x1="28" y1="66" x2="23" y2="104" stroke="#6b132b" stroke-width="2" />
+          <line x1="28" y1="66" x2="33" y2="104" stroke="#6b132b" stroke-width="2" />
+          <ellipse cx="28" cy="106" rx="9" ry="3" fill="none" stroke="#6b132b" stroke-width="2.2" />
+          <line x1="94" y1="66" x2="89" y2="106" stroke="#6b132b" stroke-width="2" />
+          <line x1="94" y1="66" x2="99" y2="106" stroke="#6b132b" stroke-width="2" />
+          <ellipse cx="94" cy="108" rx="9" ry="3" fill="none" stroke="#6b132b" stroke-width="2.2" />
+          <circle cx="62" cy="81" r="13" fill="none" stroke="#6b132b" stroke-width="2.2" />
+          <path d="M 54 74 C 65 70, 56 88, 69 86" fill="none" stroke="#6b132b" stroke-width="3" />
+        </svg>
+      </div>
+
+      <div class="header-titles">
+        <div class="inst-name">Instituto Politécnico Nacional</div>
+        <div class="school-name">Unidad Profesional Interdisciplinaria de Ingeniería y Ciencias Sociales y Administrativas (UPIICSA)</div>
+        <h1>Generador Planar de Autómata Finito No Determinista (AFN-ε)</h1>
+      </div>
+
+      <div class="header-right">
+        <div class="logo-slot" title="UPIICSA - IPN">
+          <svg viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logotipo de UPIICSA">
+            <path d="M 85 24 A 42 42 0 1 0 54 96" fill="none" stroke="#006633" stroke-width="16" stroke-dasharray="10 4" />
+            <path d="M 85 24 A 42 42 0 1 0 54 96" fill="none" stroke="#d4a017" stroke-width="8" stroke-dasharray="5 9" />
+            <polygon points="56,92 84,84 84,100" fill="#d4a017" stroke="#006633" stroke-width="2.5" />
+            <rect x="86" y="84" width="12" height="16" fill="none" stroke="#006633" stroke-width="2.8" />
+            <polygon points="50,86 55,80 57,88" fill="#006633" />
+            <polygon points="62,80 68,75 70,83" fill="#006633" />
+            <polygon points="62,102 68,108 70,100" fill="#006633" />
+            <text x="65" y="123" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="22" letter-spacing="1" fill="#006633">upiicsa</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Fila única horizontal de 4 botones a la misma altura:
+       1. Inicio | 2. 1. Tabla de símbolos | 3. 2. Definición formal | 4. 3. Generador de AFN-ε -->
+  <nav class="top-action-bar" aria-label="Navegación de inicio y temas">
+    <button type="button" class="btn-home-ref" id="btn-home" title="Restablecer la aplicación al estado inicial">
+      Inicio
+    </button>
+    <button type="button" class="topic-nav-btn is-active" data-target="seccion-simbolos">
+      1. Tabla de símbolos
+    </button>
+    <button type="button" class="topic-nav-btn" data-target="seccion-definicion">
+      2. Definición formal
+    </button>
+    <button type="button" class="topic-nav-btn" data-target="seccion-generador">
+      3. Generador de AFN-ε
+    </button>
+  </nav>
+
+  <!-- ========================================================================
+       CONTENIDO PRINCIPAL (ÚNICAMENTE 3 SECCIONES; UNA ACTIVA A LA VEZ)
+       ======================================================================== -->
+  <main class="main-container">
+
+    <!-- ======================================================================
+         SECCIÓN 1: TABLA DE SÍMBOLOS
+         ====================================================================== -->
+    <section class="section-card is-visible" id="seccion-simbolos">
+      <h2 class="section-title">1. Tabla de símbolos</h2>
+
+      <p class="concept-note">
+        <strong>Nota conceptual:</strong> Un grafo de transición representa visualmente un Autómata Finito No Determinista con transiciones vacías (AFN-ε). Cada elemento gráfico dentro del diagrama posee un significado formal único que permite leer cómo se procesan las cadenas de entrada sin ambigüedad.
+      </p>
+
+      <div class="table-wrapper">
+        <table class="symbols-table">
+          <thead>
+            <tr>
+              <th>Símbolo gráfico</th>
+              <th>Nombre del elemento</th>
+              <th>Significado formal en el grafo del AFN-ε</th>
+            </tr>
+          </thead>
+          <tbody id="symbols-tbody">
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECCIÓN 2: DEFINICIÓN FORMAL
+         ====================================================================== -->
+    <section class="section-card" id="seccion-definicion">
+      <h2 class="section-title">2. Definición formal</h2>
+
+      <p class="concept-note">
+        <strong>Nota conceptual:</strong> El Método de Thompson construye de manera inductiva un AFN-ε planar a partir de los tres operadores fundamentales de las expresiones regulares (concatenación, unión y cerradura de Kleene), preservando un único estado inicial y un único estado de aceptación por subautómata.
+      </p>
+
+      <div class="formal-two-col">
+        <div class="formal-left-diagrams">
+          <div class="diagram-box">
+            <div class="diagram-box-label">Base 1 · Símbolo simple (a) y Cadena vacía (ε)</div>
+            <svg viewBox="0 0 360 72" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="m-def-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#183630" />
+                </marker>
+              </defs>
+              <line x1="25" y1="42" x2="78" y2="42" stroke="#183630" stroke-width="2.5" marker-end="url(#m-def-1)" />
+              <circle cx="102" cy="42" r="18" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <text x="102" y="47" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="13" fill="#183630">A</text>
+              <line x1="120" y1="42" x2="232" y2="42" stroke="#183630" stroke-width="2.5" marker-end="url(#m-def-1)" />
+              <text x="176" y="22" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="14" fill="#006633">a / ε</text>
+              <circle cx="258" cy="42" r="20" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <circle cx="258" cy="42" r="15" fill="none" stroke="#183630" stroke-width="2" />
+              <text x="258" y="47" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="13" fill="#183630">B</text>
+            </svg>
+          </div>
+
+          <div class="diagram-box">
+            <div class="diagram-box-label">Regla 2 · Concatenación (a · b)</div>
+            <svg viewBox="0 0 380 72" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="m-def-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#183630" />
+                </marker>
+              </defs>
+              <line x1="18" y1="42" x2="62" y2="42" stroke="#183630" stroke-width="2.5" marker-end="url(#m-def-2)" />
+              <circle cx="84" cy="42" r="17" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <text x="84" y="47" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="13" fill="#183630">A</text>
+              <line x1="101" y1="42" x2="165" y2="42" stroke="#183630" stroke-width="2.5" marker-end="url(#m-def-2)" />
+              <text x="133" y="22" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="14" fill="#006633">a</text>
+              <circle cx="186" cy="42" r="17" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <text x="186" y="47" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="13" fill="#183630">B</text>
+              <line x1="203" y1="42" x2="267" y2="42" stroke="#183630" stroke-width="2.5" marker-end="url(#m-def-2)" />
+              <text x="235" y="22" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="14" fill="#006633">b</text>
+              <circle cx="290" cy="42" r="19" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <circle cx="290" cy="42" r="14" fill="none" stroke="#183630" stroke-width="2" />
+              <text x="290" y="47" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="13" fill="#183630">C</text>
+            </svg>
+          </div>
+
+          <div class="diagram-box">
+            <div class="diagram-box-label">Regla 3 · Unión / Disyunción (a | b)</div>
+            <svg viewBox="0 0 380 126" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="m-def-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#183630" />
+                </marker>
+              </defs>
+              <line x1="12" y1="64" x2="46" y2="64" stroke="#183630" stroke-width="2.5" marker-end="url(#m-def-3)" />
+              <circle cx="66" cy="64" r="16" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <text x="66" y="69" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="12" fill="#183630">A</text>
+              <line x1="80" y1="54" x2="122" y2="28" stroke="#6b132b" stroke-width="2" marker-end="url(#m-def-3)" />
+              <text x="92" y="28" font-family="Consolas, monospace" font-weight="bold" font-size="12" fill="#6b132b">ε</text>
+              <circle cx="140" cy="24" r="15" fill="#ffffff" stroke="#183630" stroke-width="2" />
+              <text x="140" y="28" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#183630">B</text>
+              <line x1="155" y1="24" x2="215" y2="24" stroke="#183630" stroke-width="2.2" marker-end="url(#m-def-3)" />
+              <text x="185" y="13" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="13" fill="#006633">a</text>
+              <circle cx="234" cy="24" r="15" fill="#ffffff" stroke="#183630" stroke-width="2" />
+              <text x="234" y="28" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#183630">C</text>
+              <line x1="248" y1="30" x2="292" y2="54" stroke="#6b132b" stroke-width="2" marker-end="url(#m-def-3)" />
+              <text x="278" y="30" font-family="Consolas, monospace" font-weight="bold" font-size="12" fill="#6b132b">ε</text>
+              <line x1="80" y1="74" x2="122" y2="100" stroke="#6b132b" stroke-width="2" marker-end="url(#m-def-3)" />
+              <text x="92" y="108" font-family="Consolas, monospace" font-weight="bold" font-size="12" fill="#6b132b">ε</text>
+              <circle cx="140" cy="104" r="15" fill="#ffffff" stroke="#183630" stroke-width="2" />
+              <text x="140" y="108" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#183630">D</text>
+              <line x1="155" y1="104" x2="215" y2="104" stroke="#183630" stroke-width="2.2" marker-end="url(#m-def-3)" />
+              <text x="185" y="93" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="13" fill="#006633">b</text>
+              <circle cx="234" cy="104" r="15" fill="#ffffff" stroke="#183630" stroke-width="2" />
+              <text x="234" y="108" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#183630">E</text>
+              <line x1="248" y1="98" x2="292" y2="74" stroke="#6b132b" stroke-width="2" marker-end="url(#m-def-3)" />
+              <text x="278" y="108" font-family="Consolas, monospace" font-weight="bold" font-size="12" fill="#6b132b">ε</text>
+              <circle cx="312" cy="64" r="18" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <circle cx="312" cy="64" r="13" fill="none" stroke="#183630" stroke-width="2" />
+              <text x="312" y="68" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="12" fill="#183630">G</text>
+            </svg>
+          </div>
+
+          <div class="diagram-box">
+            <div class="diagram-box-label">Regla 4 · Cerradura de Kleene (a*)</div>
+            <svg viewBox="0 0 380 122" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="m-def-4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#183630" />
+                </marker>
+              </defs>
+              <line x1="12" y1="60" x2="46" y2="60" stroke="#183630" stroke-width="2.5" marker-end="url(#m-def-4)" />
+              <circle cx="66" cy="60" r="16" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <text x="66" y="64" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="12" fill="#183630">A</text>
+              <line x1="82" y1="60" x2="128" y2="60" stroke="#6b132b" stroke-width="2" marker-end="url(#m-def-4)" />
+              <text x="105" y="45" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="12" fill="#6b132b">ε</text>
+              <circle cx="148" cy="60" r="16" fill="#ffffff" stroke="#183630" stroke-width="2" />
+              <text x="148" y="64" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#183630">B</text>
+              <line x1="164" y1="60" x2="216" y2="60" stroke="#183630" stroke-width="2.4" marker-end="url(#m-def-4)" />
+              <text x="190" y="45" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="13" fill="#006633">a</text>
+              <circle cx="236" cy="60" r="16" fill="#ffffff" stroke="#183630" stroke-width="2" />
+              <text x="236" y="64" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#183630">C</text>
+              <line x1="252" y1="60" x2="294" y2="60" stroke="#6b132b" stroke-width="2" marker-end="url(#m-def-4)" />
+              <text x="273" y="45" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="12" fill="#6b132b">ε</text>
+              <circle cx="316" cy="60" r="18" fill="#ffffff" stroke="#183630" stroke-width="2.5" />
+              <circle cx="316" cy="60" r="13" fill="none" stroke="#183630" stroke-width="2" />
+              <text x="316" y="64" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="12" fill="#183630">D</text>
+              <path d="M 228 44 Q 192 14 156 44" fill="none" stroke="#6b132b" stroke-width="2" marker-end="url(#m-def-4)" />
+              <text x="192" y="14" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="12" fill="#6b132b">ε</text>
+              <path d="M 74 76 Q 191 118 306 78" fill="none" stroke="#6b132b" stroke-width="2" marker-end="url(#m-def-4)" />
+              <text x="191" y="117" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="12" fill="#6b132b">ε</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="formal-right-text">
+          <div class="tuple-card">
+            <div class="tuple-formula">M = (Q, Σ, δ, q₀, F)</div>
+            <p style="margin-bottom: 5px; font-size: 0.78rem;">
+              Formalmente, un <strong>Autómata Finito No Determinista con transiciones épsilon (AFN-ε)</strong> se define mediante una quíntupla ordenada cuyos cinco componentes determinan su comportamiento:
+            </p>
+            <ul class="tuple-list">
+              <li>
+                <strong>Q</strong> — Conjunto finito y no vacío de estados internos del autómata.
+              </li>
+              <li>
+                <strong>Σ</strong> — Alfabeto finito de símbolos de entrada permitidos (donde <strong>ε ∉ Σ</strong>).
+              </li>
+              <li>
+                <strong>δ : Q × (Σ ∪ {ε}) → P(Q)</strong> — Función de transición que asigna a cada par (estado, símbolo o ε) un subconjunto de estados siguientes.
+              </li>
+              <li>
+                <strong>q₀ ∈ Q</strong> — Estado inicial único desde donde comienza el reconocimiento de toda cadena.
+              </li>
+              <li>
+                <strong>F ⊆ Q</strong> — Conjunto de estados finales o de aceptación (en Thompson, un único estado final).
+              </li>
+            </ul>
+          </div>
+
+          <div class="tuple-card">
+            <p style="font-size: 0.76rem;">
+              <strong>Propiedad de planaridad:</strong> Cada subconstrucción de Thompson se encierra en una caja con una sola entrada y una sola salida, y sus aristas se trazan mediante corredores horizontales y arcos envolventes sin intersecciones, garantizando un <strong>grafo planar</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECCIÓN 3: GENERADOR DE AFN-ε
+         ====================================================================== -->
+    <section class="section-card" id="seccion-generador">
+      <h2 class="section-title">3. Generador de AFN-ε</h2>
+
+      <p class="concept-note">
+        <strong>Nota conceptual:</strong> Escribe una expresión regular utilizando letras minúsculas o dígitos (<code>a-z</code>, <code>0-9</code>), cadena vacía (<code>ε</code> o <code>ξ</code>), unión (<code>|</code> o <code>+</code>), cerradura de Kleene (<code>*</code>) y paréntesis <code>( )</code>. La concatenación puede escribirse explícita (<code>a.b</code>) o implícita (<code>ab</code>).
+      </p>
+
+      <div class="generator-controls">
+        <div class="input-row">
+          <input
+            type="text"
+            id="regex-input"
+            class="regex-input"
+            placeholder="Ejemplo: (a|b)*abb"
+            aria-label="Expresión regular de entrada"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" class="btn-primary" id="btn-generate-step">
+            Construir paso a paso
+          </button>
+          <button type="button" class="btn-secondary" id="btn-generate-all">
+            Generar AFN completo
+          </button>
+        </div>
+
+        <div class="presets-bar">
+          <span>Ejemplos rápidos:</span>
+          <button type="button" class="preset-chip" data-er="a*">a*</button>
+          <button type="button" class="preset-chip" data-er="ab">ab</button>
+          <button type="button" class="preset-chip" data-er="a|b">a|b</button>
+          <button type="button" class="preset-chip" data-er="(a|b)*abb">(a|b)*abb</button>
+          <button type="button" class="preset-chip" data-er="a(b|c)*">a(b|c)*</button>
+        </div>
+      </div>
+
+      <div id="validation-feedback" class="feedback-box" role="alert"></div>
+
+      <div id="construction-stepper" class="stepper-panel">
+        <div class="stepper-status" id="stepper-status">Paso 1 de 1</div>
+        <div class="stepper-desc" id="stepper-desc">Descripción del paso actual.</div>
+        <div class="input-row">
+          <button type="button" class="btn-primary" id="btn-next-construction-step">
+            Siguiente paso ▶
+          </button>
+          <button type="button" class="btn-accent" id="btn-finish-construction">
+            Completar grafo
+          </button>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="graph-stage">
+        <div class="placeholder-msg">
+          Ingresa una expresión regular arriba y presiona <strong>"Construir paso a paso"</strong> o <strong>"Generar AFN completo"</strong> para dibujar el grafo planar del AFN-ε.
+        </div>
+      </div>
+
+      <div id="generated-formal-summary" class="generated-formal-box">
+        <div style="font-weight: 700; color: var(--border-strong); margin-bottom: 2px;">
+          Definición formal M = (Q, Σ, δ, q₀, F) del AFN-ε generado:
+        </div>
+        <div class="formal-grid-summary" id="formal-pills-container"></div>
+      </div>
+
+      <div id="simulator-panel" class="simulator-panel">
+        <h3 class="subsection-title">Simulador de ejecución del AFN-ε generado</h3>
+        <p class="concept-note" style="margin-bottom: 5px;">
+          <strong>Nota conceptual:</strong> Un AFN-ε acepta una cadena si, tras consumir todos sus símbolos y aplicar las cerraduras-ε (<code>ε-closure</code>) en cada paso, al menos uno de los estados activos pertenece al conjunto de estados finales <strong>F</strong>. Deja el campo vacío para probar la cadena vacía (<strong>ε</strong>).
+        </p>
+
+        <div class="input-row">
+          <input
+            type="text"
+            id="test-string-input"
+            class="regex-input"
+            style="max-width: 190px;"
+            placeholder="Cadena (ej. aabb)"
+            aria-label="Cadena de prueba para el autómata"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" class="btn-primary" id="btn-sim-start">
+            Iniciar simulación paso a paso
+          </button>
+          <button type="button" class="btn-secondary" id="btn-sim-next" disabled>
+            Siguiente paso de ejecución ▶
+          </button>
+        </div>
+
+        <div id="sim-feedback" class="feedback-box" style="margin-top: 4px;"></div>
+        <div id="sim-trace-box" class="sim-trace-box" style="display: none;"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       PIE DE PÁGINA: REFERENCIAS BIBLIOGRÁFICAS
+       ======================================================================== -->
+  <footer class="biblio-footer">
+    <div class="biblio-inner">
+      <h2 class="section-title">Referencias bibliográficas</h2>
+      <ul class="biblio-list">
+        <li>
+          Hopcroft, J. E., Motwani, R., &amp; Ullman, J. D. (2007). <em>Introducción a la teoría de autómatas, lenguajes y computación</em> (3.ª ed.). Pearson Educación.
+        </li>
+        <li>
+          Aho, A. V., Lam, M. S., Sethi, R., &amp; Ullman, J. D. (2008). <em>Compiladores: principios, técnicas y herramientas</em> (2.ª ed.). Pearson Educación.
+        </li>
+        <li>
+          Sipser, M. (2012). <em>Introduction to the Theory of Computation</em> (3rd ed.). Cengage Learning.
+        </li>
+        <li>
+          Thompson, K. (1968). Programming Techniques: Regular Expression Search Algorithm. <em>Communications of the ACM</em>, 11(6), 419–422.
+        </li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       LÓGICA DE LA APLICACIÓN (JAVASCRIPT MODULAR Y COMENTADO)
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       MÓDULO 1: POBLADO DE LA TABLA DE SÍMBOLOS MEDIANTE ELEMENTOS <IMG>
+       ======================================================================== */
+    function svgToDataUri(svgContent) {
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svgContent.trim());
+    }
+
+    const SYMBOL_CATALOG = [
+      {
+        name: "Flecha de inicio",
+        meaning: "Indica el punto de entrada al autómata y señala directamente hacia el estado inicial q₀.",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="44" viewBox="0 0 96 44">
+          <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#183630"/></marker></defs>
+          <line x1="10" y1="22" x2="54" y2="22" stroke="#183630" stroke-width="3" marker-end="url(#a1)"/>
+          <circle cx="72" cy="22" r="14" fill="#ffffff" stroke="#183630" stroke-width="2.5"/>
+        </svg>`
+      },
+      {
+        name: "Estado simple (nodo)",
+        meaning: "Representa un estado interno o intermedio qᵢ ∈ Q del autómata finito.",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="44" viewBox="0 0 64 44">
+          <circle cx="32" cy="22" r="16" fill="#ffffff" stroke="#183630" stroke-width="2.5"/>
+        </svg>`
+      },
+      {
+        name: "Estado de aceptación (doble círculo)",
+        meaning: "Representa un estado final qf ∈ F. Si una cadena termina aquí tras leerse completa, es aceptada.",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="44" viewBox="0 0 64 44">
+          <circle cx="32" cy="22" r="18" fill="#ffffff" stroke="#006633" stroke-width="2.5"/>
+          <circle cx="32" cy="22" r="13" fill="none" stroke="#006633" stroke-width="2"/>
+        </svg>`
+      },
+      {
+        name: "Transición etiquetada (símbolo del alfabeto)",
+        meaning: "Arista dirigida continua que consume un símbolo del alfabeto Σ para avanzar de un estado a otro.",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="110" height="44" viewBox="0 0 110 44">
+          <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#006633"/></marker></defs>
+          <line x1="12" y1="30" x2="92" y2="30" stroke="#006633" stroke-width="2.8" marker-end="url(#a2)"/>
+          <text x="52" y="16" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="14" fill="#006633">a</text>
+        </svg>`
+      },
+      {
+        name: "Transición épsilon (ε / ξ)",
+        meaning: "Arista dirigida continua que permite cambiar de estado espontáneamente sin consumir símbolos de entrada.",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="110" height="44" viewBox="0 0 110 44">
+          <defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#6b132b"/></marker></defs>
+          <line x1="12" y1="30" x2="92" y2="30" stroke="#6b132b" stroke-width="2.5" marker-end="url(#a3)"/>
+          <circle cx="52" cy="14" r="6" fill="none" stroke="#6b132b" stroke-width="2"/>
+        </svg>`
+      },
+      {
+        name: "Bifurcación y convergencia (Unión)",
+        meaning: "Divide el flujo mediante transiciones ε hacia dos ramas paralelas sin cruces y las reúne en un estado común.",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="110" height="44" viewBox="0 0 110 44">
+          <defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#6b132b"/></marker></defs>
+          <circle cx="18" cy="22" r="7" fill="#ffffff" stroke="#183630" stroke-width="2"/>
+          <path d="M 25 18 Q 55 4 84 18" fill="none" stroke="#6b132b" stroke-width="2" marker-end="url(#a4)"/>
+          <path d="M 25 26 Q 55 40 84 26" fill="none" stroke="#6b132b" stroke-width="2" marker-end="url(#a4)"/>
+          <circle cx="92" cy="22" r="7" fill="#ffffff" stroke="#183630" stroke-width="2"/>
+        </svg>`
+      },
+      {
+        name: "Arcos envolventes (Cerradura de Kleene)",
+        meaning: "Arco superior de retroceso ε (repetición 1 o más veces) y arco inferior de salto ε (0 repeticiones).",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="110" height="44" viewBox="0 0 110 44">
+          <defs><marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#6b132b"/></marker></defs>
+          <circle cx="20" cy="22" r="7" fill="#ffffff" stroke="#183630" stroke-width="2"/>
+          <circle cx="90" cy="22" r="7" fill="#ffffff" stroke="#183630" stroke-width="2"/>
+          <path d="M 82 16 Q 55 2 28 16" fill="none" stroke="#6b132b" stroke-width="2" marker-end="url(#a5)"/>
+          <path d="M 28 28 Q 55 42 82 28" fill="none" stroke="#6b132b" stroke-width="2" marker-end="url(#a5)"/>
+        </svg>`
+      }
+    ];
+
+    function renderSymbolsTable() {
+      const tbody = document.getElementById("symbols-tbody");
+      tbody.innerHTML = "";
+      SYMBOL_CATALOG.forEach((item) => {
+        const tr = document.createElement("tr");
+
+        const tdImg = document.createElement("td");
+        const img = document.createElement("img");
+        img.src = svgToDataUri(item.svg);
+        img.alt = item.name;
+        img.className = "symbol-img";
+        tdImg.appendChild(img);
+
+        const tdName = document.createElement("td");
+        tdName.innerHTML = `<strong>${item.name}</strong>`;
+
+        const tdMeaning = document.createElement("td");
+        tdMeaning.textContent = item.meaning;
+
+        tr.appendChild(tdImg);
+        tr.appendChild(tdName);
+        tr.appendChild(tdMeaning);
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* ========================================================================
+       MÓDULO 2: VALIDACIÓN LÉXICA, SINTÁCTICA Y SEMÁNTICA DE LA E.R.
+       ======================================================================== */
+    function isOperandChar(ch) {
+      return /^[a-z0-9εξ]$/.test(ch);
+    }
+
+    function validateAndTokenizeRegex(rawInput) {
+      if (!rawInput || rawInput.trim().length === 0) {
+        return {
+          ok: false,
+          type: "Error Sintáctico (Entrada incompleta)",
+          pos: 1,
+          message: "La expresión regular está vacía. Escribe al menos un símbolo válido (por ejemplo: a, ab, a|b o (a|b)*).",
+          source: rawInput || ""
+        };
+      }
+
+      const tokens = [];
+      for (let i = 0; i < rawInput.length; i++) {
+        const ch = rawInput[i];
+        const col = i + 1;
+
+        if (ch === " ") {
+          continue;
+        }
+
+        if (isOperandChar(ch)) {
+          const normalized = (ch === "ε" || ch === "ξ") ? "ε" : ch;
+          tokens.push({ type: "OPERAND", value: normalized, pos: col, raw: ch });
+        } else if (ch === "|" || ch === "+") {
+          tokens.push({ type: "UNION", value: "|", pos: col, raw: ch });
+        } else if (ch === "*") {
+          tokens.push({ type: "STAR", value: "*", pos: col, raw: ch });
+        } else if (ch === ".") {
+          tokens.push({ type: "CONCAT", value: ".", pos: col, raw: ch });
+        } else if (ch === "(") {
+          tokens.push({ type: "LPAREN", value: "(", pos: col, raw: ch });
+        } else if (ch === ")") {
+          tokens.push({ type: "RPAREN", value: ")", pos: col, raw: ch });
+        } else {
+          let hint = "Solo se permiten minúsculas (a-z), dígitos (0-9), ε/ξ y operadores |, +, *, ., (, ).";
+          if (/^[A-Z]$/.test(ch)) {
+            hint = `Las letras mayúsculas ('${ch}') están reservadas para los nombres de estados en el grafo; usa minúsculas ('${ch.toLowerCase()}').`;
+          }
+          return {
+            ok: false,
+            type: "Error Léxico (Símbolo no permitido)",
+            pos: col,
+            message: `Carácter inválido '${ch}' en la posición ${col}. ${hint}`,
+            source: rawInput
+          };
+        }
+      }
+
+      if (tokens.length === 0) {
+        return {
+          ok: false,
+          type: "Error Sintáctico (Entrada incompleta)",
+          pos: 1,
+          message: "La expresión contiene únicamente espacios en blanco.",
+          source: rawInput
+        };
+      }
+
+      const parenStack = [];
+      for (let i = 0; i < tokens.length; i++) {
+        const curr = tokens[i];
+        const prev = i > 0 ? tokens[i - 1] : null;
+        const next = i + 1 < tokens.length ? tokens[i + 1] : null;
+
+        if (curr.type === "LPAREN") {
+          parenStack.push(curr);
+          if (next && next.type === "RPAREN") {
+            return {
+              ok: false,
+              type: "Error Semántico (Subexpresión vacía)",
+              pos: curr.pos,
+              message: `Paréntesis vacíos '()' detectados en la posición ${curr.pos}. Toda agrupación debe contener una subexpresión válida.`,
+              source: rawInput
+            };
+          }
+        } else if (curr.type === "RPAREN") {
+          if (parenStack.length === 0) {
+            return {
+              ok: false,
+              type: "Error Sintáctico (Paréntesis desbalanceado)",
+              pos: curr.pos,
+              message: `Paréntesis de cierre ')' sin apertura correspondiente en la posición ${curr.pos}.`,
+              source: rawInput
+            };
+          }
+          parenStack.pop();
+        } else if (curr.type === "UNION" || curr.type === "CONCAT") {
+          if (!prev || prev.type === "LPAREN" || prev.type === "UNION" || prev.type === "CONCAT") {
+            return {
+              ok: false,
+              type: "Error Sintáctico (Falta operando izquierdo)",
+              pos: curr.pos,
+              message: `El operador binario '${curr.raw}' en la posición ${curr.pos} carece de una expresión válida a su izquierda.`,
+              source: rawInput
+            };
+          }
+          if (!next || next.type === "RPAREN" || next.type === "UNION" || next.type === "CONCAT") {
+            return {
+              ok: false,
+              type: "Error Sintáctico (Datos incompletos a la derecha)",
+              pos: curr.pos,
+              message: `El operador binario '${curr.raw}' en la posición ${curr.pos} está incompleto; falta un operando a su derecha.`,
+              source: rawInput
+            };
+          }
+        } else if (curr.type === "STAR") {
+          if (!prev || prev.type === "LPAREN" || prev.type === "UNION" || prev.type === "CONCAT") {
+            return {
+              ok: false,
+              type: "Error Sintáctico (Operador unario sin operando)",
+              pos: curr.pos,
+              message: `La cerradura de Kleene '*' en la posición ${curr.pos} no tiene un símbolo o grupo previo al cual aplicarse.`,
+              source: rawInput
+            };
+          }
+          if (prev.type === "STAR") {
+            return {
+              ok: false,
+              type: "Error Semántico (Cerradura redundante)",
+              pos: curr.pos,
+              message: `Cerradura consecutiva '**' en la posición ${curr.pos}. La cerradura de Kleene ya es idempotente (a** = a*).`,
+              source: rawInput
+            };
+          }
+        }
+      }
+
+      if (parenStack.length > 0) {
+        const unclosed = parenStack[parenStack.length - 1];
+        return {
+          ok: false,
+          type: "Error Sintáctico (Paréntesis sin cerrar)",
+          pos: unclosed.pos,
+          message: `El paréntesis de apertura '(' en la posición ${unclosed.pos} nunca se cerró.`,
+          source: rawInput
+        };
+      }
+
+      const explicitTokens = [];
+      for (let i = 0; i < tokens.length; i++) {
+        const t1 = tokens[i];
+        explicitTokens.push(t1);
+        if (i + 1 < tokens.length) {
+          const t2 = tokens[i + 1];
+          const t1EndsExpr = t1.type === "OPERAND" || t1.type === "RPAREN" || t1.type === "STAR";
+          const t2StartsExpr = t2.type === "OPERAND" || t2.type === "LPAREN";
+          if (t1EndsExpr && t2StartsExpr) {
+            explicitTokens.push({ type: "CONCAT", value: ".", pos: t2.pos, raw: "." });
+          }
+        }
+      }
+
+      const precedence = { UNION: 1, CONCAT: 2, STAR: 3 };
+      const outputQueue = [];
+      const opStack = [];
+
+      for (const tok of explicitTokens) {
+        if (tok.type === "OPERAND") {
+          outputQueue.push(tok);
+        } else if (tok.type === "STAR") {
+          outputQueue.push(tok);
+        } else if (tok.type === "UNION" || tok.type === "CONCAT") {
+          while (
+            opStack.length > 0 &&
+            opStack[opStack.length - 1].type !== "LPAREN" &&
+            precedence[opStack[opStack.length - 1].type] >= precedence[tok.type]
+          ) {
+            outputQueue.push(opStack.pop());
+          }
+          opStack.push(tok);
+        } else if (tok.type === "LPAREN") {
+          opStack.push(tok);
+        } else if (tok.type === "RPAREN") {
+          while (opStack.length > 0 && opStack[opStack.length - 1].type !== "LPAREN") {
+            outputQueue.push(opStack.pop());
+          }
+          opStack.pop();
+        }
+      }
+
+      while (opStack.length > 0) {
+        outputQueue.push(opStack.pop());
+      }
+
+      return { ok: true, postfix: outputQueue };
+    }
+
+    /* ========================================================================
+       MÓDULO 3: CONSTRUCCIÓN PLANAR DE THOMPSON Y ETIQUETAS DE NODOS (SIN Q, O, F)
+       ======================================================================== */
+    const H_GAP = 86;
+    const V_GAP = 76;
+    const KLEENE_PAD_X = 68;
+    const KLEENE_PAD_TOP = 42;
+    const KLEENE_PAD_BOT = 42;
+    const UNION_PAD_X = 68;
+
+    const ALLOWED_NODE_LETTERS = "ABCDEGHIJKLMNPRSTUVWXYZ".split("");
+
+    function getStateLetter(index) {
+      if (index < ALLOWED_NODE_LETTERS.length) {
+        return ALLOWED_NODE_LETTERS[index];
+      }
+      const cycle = Math.floor(index / ALLOWED_NODE_LETTERS.length);
+      const rem = index % ALLOWED_NODE_LETTERS.length;
+      return `${ALLOWED_NODE_LETTERS[rem]}${cycle}`;
+    }
+
+    function cloneSnapshot(subNfa, description) {
+      const sortedNodes = [...subNfa.nodes].sort((a, b) => (a.x - b.x) || (a.y - b.y));
+      const labelMap = new Map();
+      sortedNodes.forEach((n, idx) => {
+        labelMap.set(n.id, getStateLetter(idx));
+      });
+
+      return {
+        description,
+        startId: subNfa.startId,
+        endId: subNfa.endId,
+        width: subNfa.width,
+        height: subNfa.height,
+        nodes: sortedNodes.map((n) => ({
+          id: n.id,
+          label: labelMap.get(n.id),
+          x: n.x,
+          y: n.y
+        })),
+        edges: subNfa.edges.map((e) => ({
+          from: e.from,
+          to: e.to,
+          symbol: e.symbol,
+          kind: e.kind || "straight",
+          arcOffset: e.arcOffset || 0
+        }))
+      };
+    }
+
+    function buildThompsonSteps(postfixTokens) {
+      let nextNodeId = 1;
+      const newNode = (x, y) => ({ id: nextNodeId++, x, y });
+
+      const stack = [];
+      const steps = [];
+
+      for (const tok of postfixTokens) {
+        if (tok.type === "OPERAND") {
+          const s = newNode(0, 0);
+          const e = newNode(H_GAP, 0);
+          const sub = {
+            expr: tok.value,
+            startId: s.id,
+            endId: e.id,
+            entryY: 0,
+            width: H_GAP,
+            height: 0,
+            nodes: [s, e],
+            edges: [{ from: s.id, to: e.id, symbol: tok.value, kind: "straight" }]
+          };
+          stack.push(sub);
+          steps.push(
+            cloneSnapshot(
+              sub,
+              `Paso ${steps.length + 1}: Construcción base para el símbolo '${tok.value}' mediante dos estados conectados por una transición directa.`
+            )
+          );
+        } else if (tok.type === "CONCAT") {
+          const right = stack.pop();
+          const left = stack.pop();
+
+          const shiftX = left.width;
+          const shiftY = left.entryY - right.entryY;
+
+          const mergedNodes = [...left.nodes];
+          for (const rn of right.nodes) {
+            if (rn.id === right.startId) continue;
+            mergedNodes.push({
+              id: rn.id,
+              x: rn.x + shiftX,
+              y: rn.y + shiftY
+            });
+          }
+
+          const mergedEdges = [
+            ...left.edges,
+            ...right.edges.map((re) => ({
+              ...re,
+              from: re.from === right.startId ? left.endId : re.from,
+              to: re.to === right.startId ? left.endId : re.to
+            }))
+          ];
+
+          const minY = Math.min(...mergedNodes.map((n) => n.y));
+          mergedNodes.forEach((n) => {
+            n.y -= minY;
+          });
+          const maxY = Math.max(...mergedNodes.map((n) => n.y));
+
+          const sub = {
+            expr: `${left.expr}${right.expr}`,
+            startId: left.startId,
+            endId: right.endId,
+            entryY: left.entryY - minY,
+            width: left.width + right.width,
+            height: maxY,
+            nodes: mergedNodes,
+            edges: mergedEdges
+          };
+          stack.push(sub);
+          steps.push(
+            cloneSnapshot(
+              sub,
+              `Paso ${steps.length + 1}: Concatenación (${left.expr} · ${right.expr}). Se fusiona el estado de aceptación de '${left.expr}' con el estado inicial de '${right.expr}'.`
+            )
+          );
+        } else if (tok.type === "UNION") {
+          const bottom = stack.pop();
+          const top = stack.pop();
+
+          const innerWidth = Math.max(top.width, bottom.width);
+          const totalWidth = innerWidth + UNION_PAD_X * 2;
+          const totalHeight = top.height + V_GAP + bottom.height;
+          const midY = totalHeight / 2;
+
+          const startNode = newNode(0, midY);
+          const endNode = newNode(totalWidth, midY);
+
+          const topOffsetX = UNION_PAD_X + (innerWidth - top.width) / 2;
+          const topOffsetY = 0;
+
+          const botOffsetX = UNION_PAD_X + (innerWidth - bottom.width) / 2;
+          const botOffsetY = top.height + V_GAP;
+
+          const nodes = [
+            startNode,
+            ...top.nodes.map((n) => ({ id: n.id, x: n.x + topOffsetX, y: n.y + topOffsetY })),
+            ...bottom.nodes.map((n) => ({ id: n.id, x: n.x + botOffsetX, y: n.y + botOffsetY })),
+            endNode
+          ];
+
+          const edges = [
+            { from: startNode.id, to: top.startId, symbol: "ε", kind: "straight" },
+            { from: startNode.id, to: bottom.startId, symbol: "ε", kind: "straight" },
+            ...top.edges,
+            ...bottom.edges,
+            { from: top.endId, to: endNode.id, symbol: "ε", kind: "straight" },
+            { from: bottom.endId, to: endNode.id, symbol: "ε", kind: "straight" }
+          ];
+
+          const sub = {
+            expr: `(${top.expr}|${bottom.expr})`,
+            startId: startNode.id,
+            endId: endNode.id,
+            entryY: midY,
+            width: totalWidth,
+            height: totalHeight,
+            nodes,
+            edges
+          };
+          stack.push(sub);
+          steps.push(
+            cloneSnapshot(
+              sub,
+              `Paso ${steps.length + 1}: Unión (${top.expr} | ${bottom.expr}). Se bifurca en dos ramas paralelas sin cruces mediante transiciones ε.`
+            )
+          );
+        } else if (tok.type === "STAR") {
+          const inner = stack.pop();
+
+          const totalWidth = inner.width + KLEENE_PAD_X * 2;
+          const innerShiftY = KLEENE_PAD_TOP;
+          const entryY = inner.entryY + innerShiftY;
+          const totalHeight = inner.height + KLEENE_PAD_TOP + KLEENE_PAD_BOT;
+
+          const startNode = newNode(0, entryY);
+          const endNode = newNode(totalWidth, entryY);
+
+          const nodes = [
+            startNode,
+            ...inner.nodes.map((n) => ({
+              id: n.id,
+              x: n.x + KLEENE_PAD_X,
+              y: n.y + innerShiftY
+            })),
+            endNode
+          ];
+
+          const topArcHeight = Math.max(36, inner.entryY + 28);
+          const botArcHeight = Math.max(40, (inner.height - inner.entryY) + 32);
+
+          const edges = [
+            { from: startNode.id, to: inner.startId, symbol: "ε", kind: "straight" },
+            ...inner.edges,
+            { from: inner.endId, to: endNode.id, symbol: "ε", kind: "straight" },
+            {
+              from: inner.endId,
+              to: inner.startId,
+              symbol: "ε",
+              kind: "arc-top",
+              arcOffset: topArcHeight
+            },
+            {
+              from: startNode.id,
+              to: endNode.id,
+              symbol: "ε",
+              kind: "arc-bottom",
+              arcOffset: botArcHeight
+            }
+          ];
+
+          const sub = {
+            expr: `(${inner.expr})*`,
+            startId: startNode.id,
+            endId: endNode.id,
+            entryY,
+            width: totalWidth,
+            height: totalHeight,
+            nodes,
+            edges
+          };
+          stack.push(sub);
+          steps.push(
+            cloneSnapshot(
+              sub,
+              `Paso ${steps.length + 1}: Cerradura de Kleene (${inner.expr})*. Se añaden el arco superior ε de repetición y el arco inferior ε de omisión (0 veces).`
+            )
+          );
+        }
+      }
+
+      return steps;
+    }
+
+    /* ========================================================================
+       MÓDULO 4: RENDERIZADO SVG DEL GRAFO PLANAR CON ETIQUETAS DESPEJADAS
+       ======================================================================== */
+    function placeNonOverlappingLabel(candidateX, candidateY, placedBoxes, nodeCenters, minNodeDist = 26) {
+      const boxW = 22;
+      const boxH = 16;
+      let lx = candidateX;
+      let ly = candidateY;
+
+      const collides = (x, y) => {
+        for (const nc of nodeCenters) {
+          if (Math.hypot(x - nc.cx, y - nc.cy) < minNodeDist) {
+            return true;
+          }
+        }
+        for (const b of placedBoxes) {
+          if (Math.abs(x - b.x) < boxW + 3 && Math.abs(y - b.y) < boxH + 2) {
+            return true;
+          }
+        }
+        return false;
+      };
+
+      if (collides(lx, ly)) {
+        const offsets = [
+          [0, -16],
+          [0, 16],
+          [-18, -12],
+          [18, -12],
+          [-18, 12],
+          [18, 12],
+          [0, -24],
+          [0, 24]
+        ];
+        for (const [dx, dy] of offsets) {
+          if (!collides(candidateX + dx, candidateY + dy)) {
+            lx = candidateX + dx;
+            ly = candidateY + dy;
+            break;
+          }
+        }
+      }
+
+      placedBoxes.push({ x: lx, y: ly });
+      return { lx, ly };
+    }
+
+    function renderAutomatonSvg(snapshot, activeNodeIds = new Set()) {
+      const marginLeft = 70;
+      const marginRight = 48;
+      const marginTop = 58;
+      const marginBottom = 60;
+      const nodeRadius = 18;
+
+      const svgWidth = Math.max(360, snapshot.width + marginLeft + marginRight);
+      const svgHeight = Math.max(165, snapshot.height + marginTop + marginBottom);
+
+      const nodeMap = new Map();
+      const nodeCenters = [];
+      snapshot.nodes.forEach((n) => {
+        const cx = n.x + marginLeft;
+        const cy = n.y + marginTop;
+        nodeMap.set(n.id, { ...n, cx, cy });
+        nodeCenters.push({ cx, cy });
+      });
+
+      const placedLabelBoxes = [];
+      let edgesSvg = "";
+      let labelsSvg = "";
+
+      snapshot.edges.forEach((edge) => {
+        const u = nodeMap.get(edge.from);
+        const v = nodeMap.get(edge.to);
+        if (!u || !v) return;
+
+        const isEpsilon = edge.symbol === "ε";
+        const strokeColor = isEpsilon ? "#6b132b" : "#006633";
+        const markerId = isEpsilon ? "arrow-eps" : "arrow-sym";
+
+        if (edge.kind === "straight") {
+          const dx = v.cx - u.cx;
+          const dy = v.cy - u.cy;
+          const dist = Math.hypot(dx, dy) || 1;
+          const ux = dx / dist;
+          const uy = dy / dist;
+
+          const startX = u.cx + ux * nodeRadius;
+          const startY = u.cy + uy * nodeRadius;
+          const endX = v.cx - ux * (nodeRadius + 3);
+          const endY = v.cy - uy * (nodeRadius + 3);
+
+          const midX = (startX + endX) / 2;
+          const midY = (startY + endY) / 2;
+
+          let perpX = -uy;
+          let perpY = ux;
+          if (perpY > 0) {
+            perpX = -perpX;
+            perpY = -perpY;
+          }
+          if (Math.abs(perpY) < 0.25) {
+            perpX = 0;
+            perpY = -1;
+          }
+
+          const rawLx = midX + perpX * 15;
+          const rawLy = midY + perpY * 15;
+          const { lx, ly } = placeNonOverlappingLabel(rawLx, rawLy, placedLabelBoxes, nodeCenters);
+
+          edgesSvg += `
+            <line x1="${startX.toFixed(1)}" y1="${startY.toFixed(1)}" x2="${endX.toFixed(1)}" y2="${endY.toFixed(1)}"
+                  stroke="${strokeColor}" stroke-width="2.2" marker-end="url(#${markerId})" />
+          `;
+          labelsSvg += `
+            <rect x="${(lx - 10).toFixed(1)}" y="${(ly - 8).toFixed(1)}" width="20" height="15" rx="3" fill="#ffffff" />
+            <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle"
+                  font-family="Consolas, monospace" font-weight="bold" font-size="13" fill="${strokeColor}">${edge.symbol}</text>
+          `;
+        } else if (edge.kind === "arc-top") {
+          const startX = u.cx - 4;
+          const startY = u.cy - nodeRadius + 2;
+          const endX = v.cx + 4;
+          const endY = v.cy - nodeRadius - 2;
+          const ctrlX = (startX + endX) / 2;
+          const ctrlY = Math.min(startY, endY) - edge.arcOffset * 1.35;
+          const apexY = 0.25 * startY + 0.5 * ctrlY + 0.25 * endY;
+          const { lx, ly } = placeNonOverlappingLabel(ctrlX, apexY - 11, placedLabelBoxes, nodeCenters);
+
+          edgesSvg += `
+            <path d="M ${startX.toFixed(1)} ${startY.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}"
+                  fill="none" stroke="${strokeColor}" stroke-width="2.1" marker-end="url(#${markerId})" />
+          `;
+          labelsSvg += `
+            <rect x="${(lx - 10).toFixed(1)}" y="${(ly - 8).toFixed(1)}" width="20" height="15" rx="3" fill="#ffffff" />
+            <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle"
+                  font-family="Consolas, monospace" font-weight="bold" font-size="13" fill="${strokeColor}">${edge.symbol}</text>
+          `;
+        } else if (edge.kind === "arc-bottom") {
+          const startX = u.cx + 4;
+          const startY = u.cy + nodeRadius - 2;
+          const endX = v.cx - 4;
+          const endY = v.cy + nodeRadius + 2;
+          const ctrlX = (startX + endX) / 2;
+          const ctrlY = Math.max(startY, endY) + edge.arcOffset * 1.35;
+          const apexY = 0.25 * startY + 0.5 * ctrlY + 0.25 * endY;
+          const { lx, ly } = placeNonOverlappingLabel(ctrlX, apexY + 12, placedLabelBoxes, nodeCenters);
+
+          edgesSvg += `
+            <path d="M ${startX.toFixed(1)} ${startY.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}"
+                  fill="none" stroke="${strokeColor}" stroke-width="2.1" marker-end="url(#${markerId})" />
+          `;
+          labelsSvg += `
+            <rect x="${(lx - 10).toFixed(1)}" y="${(ly - 8).toFixed(1)}" width="20" height="15" rx="3" fill="#ffffff" />
+            <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle"
+                  font-family="Consolas, monospace" font-weight="bold" font-size="13" fill="${strokeColor}">${edge.symbol}</text>
+          `;
+        }
+      });
+
+      const startNode = nodeMap.get(snapshot.startId);
+      let startArrowSvg = "";
+      if (startNode) {
+        startArrowSvg = `
+          <line x1="${(startNode.cx - 56).toFixed(1)}" y1="${startNode.cy.toFixed(1)}"
+                x2="${(startNode.cx - nodeRadius - 3).toFixed(1)}" y2="${startNode.cy.toFixed(1)}"
+                stroke="#183630" stroke-width="2.8" marker-end="url(#arrow-init)" />
+          <text x="${(startNode.cx - 38).toFixed(1)}" y="${(startNode.cy - 10).toFixed(1)}" text-anchor="middle"
+                font-family="Consolas, monospace" font-weight="bold" font-size="11" fill="#183630">Inicio</text>
+        `;
+      }
+
+      let nodesSvg = "";
+      nodeMap.forEach((n) => {
+        const isFinal = n.id === snapshot.endId;
+        const isActive = activeNodeIds.has(n.id);
+        const fillCol = isActive ? "#fff3cd" : "#ffffff";
+        const strokeCol = isActive ? "#d4a017" : (isFinal ? "#006633" : "#183630");
+        const strokeW = isActive ? "3.4" : "2.4";
+
+        nodesSvg += `
+          <circle cx="${n.cx.toFixed(1)}" cy="${n.cy.toFixed(1)}" r="${nodeRadius}"
+                  fill="${fillCol}" stroke="${strokeCol}" stroke-width="${strokeW}" />
+        `;
+
+        if (isFinal) {
+          nodesSvg += `
+            <circle cx="${n.cx.toFixed(1)}" cy="${n.cy.toFixed(1)}" r="${nodeRadius - 4.5}"
+                    fill="none" stroke="${strokeCol}" stroke-width="1.8" />
+          `;
+        }
+
+        nodesSvg += `
+          <text x="${n.cx.toFixed(1)}" y="${(n.cy + 4).toFixed(1)}" text-anchor="middle"
+                font-family="Consolas, monospace" font-weight="bold" font-size="12" fill="#142420">${n.label}</text>
+        `;
+      });
+
+      return `
+        <svg width="${svgWidth}" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grafo planar del AFN-épsilon">
+          <defs>
+            <marker id="arrow-init" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#183630" />
+            </marker>
+            <marker id="arrow-sym" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#006633" />
+            </marker>
+            <marker id="arrow-eps" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b132b" />
+            </marker>
+          </defs>
+          ${startArrowSvg}
+          ${edgesSvg}
+          ${nodesSvg}
+          ${labelsSvg}
+        </svg>
+      `;
+    }
+
+    /* ========================================================================
+       MÓDULO 5: SIMULADOR DE EJECUCIÓN PASO A PASO DEL AFN-ε
+       ======================================================================== */
+    function epsilonClosure(stateIds, edges) {
+      const closure = new Set(stateIds);
+      const stack = [...stateIds];
+      while (stack.length > 0) {
+        const curr = stack.pop();
+        for (const e of edges) {
+          if (e.from === curr && e.symbol === "ε" && !closure.has(e.to)) {
+            closure.add(e.to);
+            stack.push(e.to);
+          }
+        }
+      }
+      return closure;
+    }
+
+    function moveOnSymbol(stateIds, symbol, edges) {
+      const next = new Set();
+      for (const id of stateIds) {
+        for (const e of edges) {
+          if (e.from === id && e.symbol === symbol) {
+            next.add(e.to);
+          }
+        }
+      }
+      return next;
+    }
+
+    function buildSimulationSteps(snapshot, testStr) {
+      const labelOf = (id) => {
+        const found = snapshot.nodes.find((n) => n.id === id);
+        return found ? found.label : "?";
+      };
+      const orderIndex = new Map();
+      snapshot.nodes.forEach((n, idx) => orderIndex.set(n.label, idx));
+
+      const formatSet = (setObj) => {
+        if (setObj.size === 0) return "∅";
+        const labels = [...setObj]
+          .map(labelOf)
+          .sort((a, b) => (orderIndex.get(a) ?? 0) - (orderIndex.get(b) ?? 0));
+        return `{ ${labels.join(", ")} }`;
+      };
+
+      const simSteps = [];
+      let currentStates = epsilonClosure([snapshot.startId], snapshot.edges);
+
+      simSteps.push({
+        activeStates: new Set(currentStates),
+        summary: `Paso inicial: ε-closure({ ${labelOf(snapshot.startId)} }) = ${formatSet(currentStates)}`,
+        done: testStr.length === 0,
+        accepted: testStr.length === 0 ? currentStates.has(snapshot.endId) : null
+      });
+
+      for (let i = 0; i < testStr.length; i++) {
+        const ch = testStr[i];
+        const moved = moveOnSymbol(currentStates, ch, snapshot.edges);
+        const closed = epsilonClosure(moved, snapshot.edges);
+        currentStates = closed;
+
+        const isLast = i === testStr.length - 1;
+        simSteps.push({
+          activeStates: new Set(currentStates),
+          summary: `Símbolo #${i + 1} ('${ch}'): δ → ${formatSet(moved)} ; tras ε-closure = ${formatSet(currentStates)}`,
+          done: isLast,
+          accepted: isLast ? currentStates.has(snapshot.endId) : null
+        });
+      }
+
+      return simSteps;
+    }
+
+    /* ========================================================================
+       MÓDULO 6: CONTROLADOR DE INTERFAZ, NAVEGACIÓN EXCLUSIVA Y EVENTOS
+       ======================================================================== */
+    let constructionSteps = [];
+    let currentConstructionIdx = 0;
+    let finalAutomaton = null;
+
+    let simulationSteps = [];
+    let currentSimIdx = 0;
+
+    const regexInputEl = document.getElementById("regex-input");
+    const validationBoxEl = document.getElementById("validation-feedback");
+    const stepperPanelEl = document.getElementById("construction-stepper");
+    const stepperStatusEl = document.getElementById("stepper-status");
+    const stepperDescEl = document.getElementById("stepper-desc");
+    const btnNextStepEl = document.getElementById("btn-next-construction-step");
+    const btnFinishStepEl = document.getElementById("btn-finish-construction");
+    const graphStageEl = document.getElementById("graph-stage");
+    const formalSummaryEl = document.getElementById("generated-formal-summary");
+    const formalPillsEl = document.getElementById("formal-pills-container");
+
+    const simulatorPanelEl = document.getElementById("simulator-panel");
+    const testStringInputEl = document.getElementById("test-string-input");
+    const btnSimStartEl = document.getElementById("btn-sim-start");
+    const btnSimNextEl = document.getElementById("btn-sim-next");
+    const simFeedbackEl = document.getElementById("sim-feedback");
+    const simTraceBoxEl = document.getElementById("sim-trace-box");
+
+    const topicNavBtns = document.querySelectorAll(".topic-nav-btn");
+    const sectionCards = document.querySelectorAll(".section-card");
+
+    function selectTopicSection(targetId) {
+      topicNavBtns.forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.target === targetId);
+      });
+      sectionCards.forEach((sec) => {
+        sec.classList.toggle("is-visible", sec.id === targetId);
+      });
+    }
+
+    topicNavBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectTopicSection(btn.dataset.target);
+      });
+    });
+
+    function showErrorFeedback(containerEl, type, pos, message, sourceText) {
+      containerEl.className = "feedback-box error";
+      let pointerHtml = "";
+      if (sourceText && pos >= 1) {
+        const safeSource = sourceText.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const spaces = " ".repeat(Math.max(0, pos - 1));
+        pointerHtml = `<div class="error-pointer">${safeSource}\n${spaces}^ (Posición ${pos})</div>`;
+      }
+      containerEl.innerHTML = `<strong>${type}:</strong> ${message}${pointerHtml}`;
+    }
+
+    function showSuccessFeedback(containerEl, message) {
+      containerEl.className = "feedback-box success";
+      containerEl.innerHTML = message;
+    }
+
+    function renderFormalSummary(snapshot) {
+      const Q = `{ ${snapshot.nodes.map((n) => n.label).join(", ")} }`;
+      const alphabetSet = new Set(
+        snapshot.edges.map((e) => e.symbol).filter((s) => s !== "ε")
+      );
+      const Sigma = alphabetSet.size > 0 ? `{ ${[...alphabetSet].sort().join(", ")} }` : "∅ (solo ε)";
+      const q0Node = snapshot.nodes.find((n) => n.id === snapshot.startId);
+      const qfNode = snapshot.nodes.find((n) => n.id === snapshot.endId);
+
+      formalPillsEl.innerHTML = `
+        <div class="formal-pill"><strong>Q</strong> = ${Q} (|Q| = ${snapshot.nodes.length})</div>
+        <div class="formal-pill"><strong>Σ</strong> = ${Sigma}</div>
+        <div class="formal-pill"><strong>q₀</strong> = ${q0Node ? q0Node.label : "A"}</div>
+        <div class="formal-pill"><strong>F</strong> = { ${qfNode ? qfNode.label : "B"} }</div>
+        <div class="formal-pill"><strong>|δ|</strong> = ${snapshot.edges.length} transiciones</div>
+      `;
+      formalSummaryEl.classList.add("visible");
+    }
+
+    function renderConstructionStep(index, isStepByStepMode) {
+      const snap = constructionSteps[index];
+      if (!snap) return;
+
+      graphStageEl.innerHTML = renderAutomatonSvg(snap);
+
+      if (isStepByStepMode) {
+        stepperPanelEl.classList.add("visible");
+        stepperStatusEl.textContent = `Resolución paso a paso · Paso ${index + 1} de ${constructionSteps.length}`;
+        stepperDescEl.textContent = snap.description;
+
+        const isLast = index >= constructionSteps.length - 1;
+        btnNextStepEl.disabled = isLast;
+        btnFinishStepEl.disabled = isLast;
+      } else {
+        stepperPanelEl.classList.remove("visible");
+      }
+
+      if (index === constructionSteps.length - 1) {
+        finalAutomaton = snap;
+        renderFormalSummary(snap);
+        simulatorPanelEl.classList.add("visible");
+      } else {
+        finalAutomaton = null;
+        formalSummaryEl.classList.remove("visible");
+        simulatorPanelEl.classList.remove("visible");
+      }
+    }
+
+    function handleProcessRegex(stepByStepMode) {
+      selectTopicSection("seccion-generador");
+      simFeedbackEl.className = "feedback-box";
+      simFeedbackEl.innerHTML = "";
+      simTraceBoxEl.style.display = "none";
+      btnSimNextEl.disabled = true;
+
+      const raw = regexInputEl.value;
+      const result = validateAndTokenizeRegex(raw);
+
+      if (!result.ok) {
+        stepperPanelEl.classList.remove("visible");
+        formalSummaryEl.classList.remove("visible");
+        simulatorPanelEl.classList.remove("visible");
+        graphStageEl.innerHTML = `<div class="placeholder-msg">Corrige el error señalado arriba para generar el grafo planar del AFN-ε.</div>`;
+        showErrorFeedback(validationBoxEl, result.type, result.pos, result.message, result.source);
+        return;
+      }
+
+      showSuccessFeedback(
+        validationBoxEl,
+        `<strong>Expresión regular válida:</strong> Análisis léxico, sintáctico y semántico superado correctamente.`
+      );
+
+      constructionSteps = buildThompsonSteps(result.postfix);
+      currentConstructionIdx = stepByStepMode ? 0 : constructionSteps.length - 1;
+      renderConstructionStep(currentConstructionIdx, stepByStepMode);
+    }
+
+    document.getElementById("btn-generate-step").addEventListener("click", () => {
+      handleProcessRegex(true);
+    });
+
+    document.getElementById("btn-generate-all").addEventListener("click", () => {
+      handleProcessRegex(false);
+    });
+
+    btnNextStepEl.addEventListener("click", () => {
+      if (currentConstructionIdx < constructionSteps.length - 1) {
+        currentConstructionIdx++;
+        renderConstructionStep(currentConstructionIdx, true);
+      }
+    });
+
+    btnFinishStepEl.addEventListener("click", () => {
+      currentConstructionIdx = constructionSteps.length - 1;
+      renderConstructionStep(currentConstructionIdx, true);
+    });
+
+    document.querySelectorAll(".preset-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        regexInputEl.value = chip.dataset.er;
+        handleProcessRegex(false);
+      });
+    });
+
+    function renderSimulationStep() {
+      const step = simulationSteps[currentSimIdx];
+      if (!step || !finalAutomaton) return;
+
+      graphStageEl.innerHTML = renderAutomatonSvg(finalAutomaton, step.activeStates);
+      simTraceBoxEl.style.display = "block";
+
+      let html = `<div><strong>Ejecución (${currentSimIdx + 1} / ${simulationSteps.length}):</strong> ${step.summary}</div>`;
+      if (step.done) {
+        btnSimNextEl.disabled = true;
+        if (step.accepted) {
+          html += `<div class="sim-verdict accepted">CADENA ACEPTADA — Se alcanzó un estado final de F.</div>`;
+        } else {
+          html += `<div class="sim-verdict rejected">CADENA RECHAZADA — Ningún estado activo pertenece a F al finalizar.</div>`;
+        }
+      } else {
+        btnSimNextEl.disabled = false;
+      }
+      simTraceBoxEl.innerHTML = html;
+    }
+
+    btnSimStartEl.addEventListener("click", () => {
+      if (!finalAutomaton) return;
+      const rawTest = testStringInputEl.value;
+
+      for (let i = 0; i < rawTest.length; i++) {
+        const ch = rawTest[i];
+        if (!/^[a-z0-9]$/.test(ch)) {
+          simTraceBoxEl.style.display = "none";
+          btnSimNextEl.disabled = true;
+          showErrorFeedback(
+            simFeedbackEl,
+            "Error Léxico en cadena de prueba",
+            i + 1,
+            `El carácter '${ch}' en la posición ${i + 1} no es un símbolo de entrada válido (solo se admiten minúsculas a-z y dígitos 0-9).`,
+            rawTest
+          );
+          return;
+        }
+      }
+
+      simFeedbackEl.className = "feedback-box";
+      simFeedbackEl.innerHTML = "";
+      simulationSteps = buildSimulationSteps(finalAutomaton, rawTest);
+      currentSimIdx = 0;
+      renderSimulationStep();
+    });
+
+    btnSimNextEl.addEventListener("click", () => {
+      if (currentSimIdx < simulationSteps.length - 1) {
+        currentSimIdx++;
+        renderSimulationStep();
+      }
+    });
+
+    document.getElementById("btn-home").addEventListener("click", () => {
+      selectTopicSection("seccion-simbolos");
+      regexInputEl.value = "";
+      testStringInputEl.value = "";
+      constructionSteps = [];
+      currentConstructionIdx = 0;
+      finalAutomaton = null;
+      simulationSteps = [];
+      currentSimIdx = 0;
+
+      validationBoxEl.className = "feedback-box";
+      validationBoxEl.innerHTML = "";
+      simFeedbackEl.className = "feedback-box";
+      simFeedbackEl.innerHTML = "";
+      simTraceBoxEl.style.display = "none";
+
+      stepperPanelEl.classList.remove("visible");
+      formalSummaryEl.classList.remove("visible");
+      simulatorPanelEl.classList.remove("visible");
+
+      graphStageEl.innerHTML = `
+        <div class="placeholder-msg">
+          Ingresa una expresión regular arriba y presiona <strong>"Construir paso a paso"</strong> o <strong>"Generar AFN completo"</strong> para dibujar el grafo planar del AFN-ε.
+        </div>
+      `;
+
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+
+    renderSymbolsTable();
+  </script>
+</body>
+</html>
